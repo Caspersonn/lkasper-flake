@@ -60,6 +60,9 @@ in {
       resolved
       tailscale
       networking-nebula
+      networking-nebula-arcana
+      backup-restic-server
+      backup-restic-kaito-state
       docker
       smb
       atuin
@@ -68,10 +71,12 @@ in {
 
       # Tools
       acme
+      cv-luca
       vaultwarden
       skyblock-minecraft
       home-assistant
       aiostreams
+      solidtime
 
       # Music
       aurral-flows
@@ -79,6 +84,7 @@ in {
       # System
       secrets
       hardware-wol
+      nix-gc
     ];
 
     # State version

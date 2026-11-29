@@ -13,6 +13,7 @@
 
       agents = ./agents;
       commands = ./commands;
+      skills = ./skills;
       context = ./AGENTS.md;
       tui = {
         theme = "opencode";
@@ -57,6 +58,15 @@
               JIRA_URL = "https://postnl.atlassian.net";
               JIRA_USERNAME = "luca.kasper@postnl.nl";
               JIRA_API_TOKEN = "{file:/run/agenix/jira-api-token-postnl}";
+            };
+            enabled = true;
+          };
+          linkedin = {
+            type = "local";
+            command = ["${pkgs.uv}/bin/uvx" "mcp-server-linkedin@latest" "--transport" "stdio"];
+            environment = {
+              UV_HTTP_TIMEOUT = "300";
+              UV_PYTHON_PREFERENCE = "only-managed";
             };
             enabled = true;
           };
