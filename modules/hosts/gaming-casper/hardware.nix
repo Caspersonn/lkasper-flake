@@ -16,6 +16,29 @@
 
     hardware.amdgpu.overdrive.enable = true;
 
+    # RX 6900 XT: the default power profile (BOOTUP_DEFAULT) lets clocks bounce
+    # between 500-1500 MHz under bursty game loads. Force 3D_FULL_SCREEN.
+    services.lact.settings = {
+      version = 5;
+      daemon = {
+        log_level = "info";
+        admin_group = "wheel";
+        disable_clocks_cleanup = false;
+      };
+      apply_settings_timer = 5;
+      gpus."1002:73BF-1002:0E3A-0000:03:00.0" = {
+        fan_control_enabled = false;
+        power_cap = 293.0;
+        performance_level = "manual";
+        power_profile_mode_index = 1; # 3D_FULL_SCREEN
+        max_core_clock = 2475;
+        max_memory_clock = 1075;
+        voltage_offset = -30;
+      };
+      current_profile = null;
+      auto_switch_profiles = false;
+    };
+
     # File systems
     fileSystems."/" = {
       device = "/dev/disk/by-uuid/28f48a79-46a9-4530-a584-1666b40b7c5f";
