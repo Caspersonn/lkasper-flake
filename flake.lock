@@ -3055,14 +3055,17 @@
         "walker": "walker"
       },
       "locked": {
-        "lastModified": 1795951554,
-        "narHash": "sha256-vw95xfQ8fzDXlc1w4bmcZlqntE5sk4ZGIYbH6EVlSas=",
-        "path": "/home/casper/git/gh.caspersonn/lkasper-hyprland",
-        "type": "path"
+        "lastModified": 1796022777,
+        "narHash": "sha256-xzR5zD1fMwyVd1S0j4k5UgO66+QEWydkKcgu+aBr1jI=",
+        "owner": "caspersonn",
+        "repo": "lkasper-hyprland",
+        "rev": "50ca4df9ba8c7d867292a6ec3d809f4bc1804790",
+        "type": "github"
       },
       "original": {
-        "path": "/home/casper/git/gh.caspersonn/lkasper-hyprland",
-        "type": "path"
+        "owner": "caspersonn",
+        "repo": "lkasper-hyprland",
+        "type": "github"
       }
     },
     "opencode-v2": {
