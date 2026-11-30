@@ -39,34 +39,34 @@
             | awk -F/ -v prefix='gh.' 'NF == 3 && index($1, prefix) == 1 { print substr($1, length(prefix) + 1) "/" $2 }'
         )"
 
-        adds="$(
-          printf '%s\n' "$clones" \
-            | ${pkgs.jq}/bin/jq -R -s '
-                split("\n") | map(select(length > 0)) | map(split("/")) |
-                map({
-                  Owner: .[0],
-                  Name: .[1],
-                  Description: "",
-                  SSHURL: ("git@github.com:" + .[0] + "/" + .[1] + ".git"),
-                  HTTPSURL: ("https://github.com/" + .[0] + "/" + .[1] + ".git"),
-                  WebURL: ("https://github.com/" + .[0] + "/" + .[1]),
-                  DefaultBranch: "",
-                  Archived: false,
-                  Fork: false,
-                  Visibility: "public",
-                  UpdatedAt: "0001-01-01T00:00:00Z"
-                })'
-        )"
+        addfile="$(mktemp)"
+        printf '%s\n' "$clones" \
+          | ${pkgs.jq}/bin/jq -R -s '
+              split("\n") | map(select(length > 0)) | map(split("/")) |
+              map({
+                Owner: .[0],
+                Name: .[1],
+                Description: "",
+                SSHURL: ("git@github.com:" + .[0] + "/" + .[1] + ".git"),
+                HTTPSURL: ("https://github.com/" + .[0] + "/" + .[1] + ".git"),
+                WebURL: ("https://github.com/" + .[0] + "/" + .[1]),
+                DefaultBranch: "",
+                Archived: false,
+                Fork: false,
+                Visibility: "public",
+                UpdatedAt: "0001-01-01T00:00:00Z"
+              })' > "$addfile"
 
         tmp="$(mktemp)"
-        ${pkgs.jq}/bin/jq --argjson add "$adds" '
+        ${pkgs.jq}/bin/jq --slurpfile add "$addfile" '
           . as $c
           | ($c.repos | map((.Owner | ascii_downcase) + "/" + (.Name | ascii_downcase))) as $have
-          | .repos += ($add | map(
+          | .repos += (($add[0] // []) | map(
               select((((.Owner | ascii_downcase) + "/" + (.Name | ascii_downcase))) as $key
                      | ($have | index($key)) | not)))
         ' "$cache" > "$tmp"
         mv "$tmp" "$cache"
+        rm -f "$addfile"
 
         exec hip tui "$@"
       '';
