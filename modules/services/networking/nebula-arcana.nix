@@ -1,8 +1,8 @@
-{ ... }:
+{ inputs, ... }:
 {
   flake.modules.nixos.networking-nebula-arcana = { config, ... }:
     let
-      secret = name: ../../../secrets + "/${name}";
+      secret = name: "${inputs.secrets}/${name}";
       serviceUser = "nebula-arcana";
     in
     {

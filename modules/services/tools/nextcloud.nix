@@ -1,8 +1,9 @@
-{...}: {
+{ inputs, ... }: {
   flake.modules.nixos.nextcloud = { config, pkgs, ... }: {
     services.nextcloud = {
       enable = true;
-      package = pkgs.nextcloud32;
+      # One major at a time (Nextcloud can't skip majors). 32 is EOL; next step is 34.
+      package = pkgs.nextcloud33;
       hostName = "nextcloud.inspiravita.com";
       https = true;
       config.adminpassFile = config.age.secrets."nextcloud-admin-passwd".path;
@@ -14,10 +15,9 @@
 
     };
 
-    age.identityPaths = [ "/etc/ssh/ssh_host_ed25519_key" ];
     age.secrets = {
-      "nextcloud-admin-passwd".file = ../../../secrets/nextcloud-admin-passwd.age;
-      "nextcloud-casper-passwd".file = ../../../secrets/nextcloud-casper-passwd.age;
+      "nextcloud-admin-passwd".file = "${inputs.secrets}/nextcloud-admin-passwd.age";
+      "nextcloud-casper-passwd".file = "${inputs.secrets}/nextcloud-casper-passwd.age";
     };
 
     security.acme.certs."nextcloud.inspiravita.com" = {

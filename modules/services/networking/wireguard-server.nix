@@ -2,8 +2,7 @@
   flake.modules.nixos.wireguard-server = { config, ... }: {
     networking.firewall.allowedUDPPorts = [ 51820 ];
 
-    age.identityPaths = [ "/etc/ssh/ssh_host_ed25519_key" ];
-    age.secrets.wireguard-server.file = ../../../secrets/wireguard-server-private.age;
+    age.secrets.wireguard-server.file = "${inputs.secrets}/wireguard-server-private.age";
 
     # Enable IP forwarding for VPN routing
     boot.kernel.sysctl = {

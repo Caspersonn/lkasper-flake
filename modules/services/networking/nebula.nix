@@ -1,4 +1,4 @@
-{ config, lib, ... }:
+{ inputs, config, lib, ... }:
 let
   cfg = config.casper.nebula;
 
@@ -68,7 +68,7 @@ in
       let
         host = config.networking.hostName;
         isLighthouse = cfg.nodes.${host}.isLighthouse;
-        secret = name: ../../../secrets + "/${name}";
+        secret = name: "${inputs.secrets}/${name}";
         serviceUser = "nebula-${cfg.network}";
       in
       {

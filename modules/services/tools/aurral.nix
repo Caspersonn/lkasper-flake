@@ -1,10 +1,10 @@
-{ ... }:
+{ inputs, ... }:
 {
   # Discovery + requests; drives Lidarr and slskd, publishes to Navidrome/Jellyfin.
   flake.modules.nixos.aurral = { config, lib, unstable, ... }:
     let
-      lastfmSecret = ../../../secrets/music-lastfm.age;
-      # Optional until the Last.fm API account exists, see secrets/secrets.nix.
+      lastfmSecret = "${inputs.secrets}/music-lastfm.age";
+      # Optional until the Last.fm API account exists, see secrets.nix in the lkasper-flake-secrets repo.
       hasLastfm = builtins.pathExists lastfmSecret;
 
       # Kept outside /mnt/audio/music so Navidrome/Jellyfin don't index it twice.
@@ -14,7 +14,7 @@
     {
       age.secrets = {
         # LIDARR_API_KEY
-        music-lidarr-api.file = ../../../secrets/music-lidarr-api.age;
+        music-lidarr-api.file = "${inputs.secrets}/music-lidarr-api.age";
       } // lib.optionalAttrs hasLastfm {
         # LASTFM_API_KEY / LASTFM_API_SECRET
         music-lastfm.file = lastfmSecret;

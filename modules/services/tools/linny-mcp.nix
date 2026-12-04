@@ -6,9 +6,8 @@
       {
       imports = [ inputs.linny-mcp.nixosModules.linny-mcp ];
 
-      age.identityPaths = [ "/etc/ssh/ssh_host_ed25519_key" ];
       age.secrets.linny-mcp-tokens = {
-        file = ../../../secrets/linny-mcp-tokens.age;
+        file = "${inputs.secrets}/linny-mcp-tokens.age";
         owner = "casper";
         group = "users";
       };

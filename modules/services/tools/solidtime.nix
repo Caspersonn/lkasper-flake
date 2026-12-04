@@ -58,11 +58,11 @@
 
       age.secrets = {
         solidtime-env = {
-          file = ../../../secrets/solidtime-env.age;
+          file = "${inputs.secrets}/solidtime-env.age";
           mode = "0400";
         };
         solidtime-db-env = {
-          file = ../../../secrets/solidtime-db-env.age;
+          file = "${inputs.secrets}/solidtime-db-env.age";
           mode = "0400";
         };
       };

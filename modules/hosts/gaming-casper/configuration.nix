@@ -109,7 +109,7 @@ in {
     # WireGuard
     custom.wireguard.address = "10.100.0.4/24";
     custom.wireguard.privateKeySecret = "wireguard-gaming-casper";
-    custom.wireguard.secretFile = ../../../secrets/wireguard-private-gaming-casper.age;
+    custom.wireguard.secretFile = "${inputs.secrets}/wireguard-private-gaming-casper.age";
 
     networking.firewall.allowedTCPPorts = [ 4096 ];
     #networking.firewall.allowedUDPPorts = [ 27015 27016];

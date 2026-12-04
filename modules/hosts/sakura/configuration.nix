@@ -107,7 +107,7 @@ in {
     # WireGuard
     #custom.wireguard.address = "10.100.0.3/24";
     custom.wireguard.privateKeySecret = "wireguard-sakura";
-    custom.wireguard.secretFile = ../../../secrets/wireguard-private-sakura.age;
+    custom.wireguard.secretFile = "${inputs.secrets}/wireguard-private-sakura.age";
 
     # AMD GPU driver (host-specific)
     services.xserver.videoDrivers = [ "amdgpu" ];

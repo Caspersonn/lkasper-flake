@@ -1,4 +1,4 @@
-{ config, lib, ... }:
+{ inputs, config, lib, ... }:
 let
   backup = config.casper.backup;
 in
@@ -6,7 +6,7 @@ in
   flake.modules.nixos.backup-restic-kaito-state = { config, lib, pkgs, ... }:
     let
       host = config.networking.hostName;
-      secret = name: ../../../secrets + "/${name}";
+      secret = name: "${inputs.secrets}/${name}";
       resticSecret = name: {
         file = secret "${name}.age";
         owner = "restic";

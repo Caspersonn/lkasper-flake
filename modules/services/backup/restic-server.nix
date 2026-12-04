@@ -1,4 +1,4 @@
-{ config, lib, ... }:
+{ inputs, config, lib, ... }:
 let
   backup = config.casper.backup;
   tun = "nebula.${config.casper.nebula.network}";
@@ -8,7 +8,7 @@ in
   flake.modules.nixos.backup-restic-server = { config, lib, ... }:
     let
       host = config.networking.hostName;
-      secret = name: ../../../secrets + "/${name}";
+      secret = name: "${inputs.secrets}/${name}";
       resticSecret = name: {
         file = secret "${name}.age";
         owner = "restic";

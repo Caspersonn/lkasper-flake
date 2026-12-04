@@ -1,15 +1,15 @@
-{ ... }: {
+{ inputs, self, ... }: {
   flake.modules.homeManager.shared-nextcloud = { config, pkgs, unstable, ... }: {
+    imports = [ self.modules.homeManager.shared-age ];
 
     home.packages = with pkgs; [
       nextcloud-client
     ];
 
     age = {
-      identityPaths = [ "${config.home.homeDirectory}/.ssh/id_ed25519" ];
       secrets = {
         nextcloud-casper-netrc = {
-          file = ../../../../../secrets/nextcloud-casper-netrc.age;
+          file = "${inputs.secrets}/nextcloud-casper-netrc.age";
           path = "${config.home.homeDirectory}/.netrc";
           symlink = true;
         };

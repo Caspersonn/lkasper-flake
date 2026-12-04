@@ -3386,6 +3386,7 @@
         "race": "race",
         "ragenx": "ragenx",
         "rme": "rme",
+        "secrets": "secrets",
         "slack2zammad": "slack2zammad",
         "soltty": "soltty_2",
         "specgetty": "specgetty",
@@ -3460,6 +3461,22 @@
         "owner": "oxalica",
         "repo": "rust-overlay",
         "type": "github"
+      }
+    },
+    "secrets": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1796377452,
+        "narHash": "sha256-HZRodX0vRYEahzO40JexZR1q0HxS6P0OjXsuzdwICHg=",
+        "ref": "refs/heads/main",
+        "rev": "c6802ae9097787a2f2d09c672a93ae6998e9dfab",
+        "revCount": 1,
+        "type": "git",
+        "url": "ssh://git@github.com/Caspersonn/lkasper-flake-secrets"
+      },
+      "original": {
+        "type": "git",
+        "url": "ssh://git@github.com/Caspersonn/lkasper-flake-secrets"
       }
     },
     "slack2zammad": {
