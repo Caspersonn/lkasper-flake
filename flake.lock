@@ -2519,11 +2519,11 @@
     },
     "nixpkgs_22": {
       "locked": {
-        "lastModified": 1790510107,
-        "narHash": "sha256-EVMNYv7hYDDD9TGVT/hIyTYgpiXA8y3m5xIEIxuGNU0=",
+        "lastModified": 1794840529,
+        "narHash": "sha256-ySrWnmZB5UsZTYGHHnBjllT05O5iFjElCRS+mabtfP0=",
         "owner": "NixOS",
         "repo": "nixpkgs",
-        "rev": "3181085bfd08663b6b9e60bc7a8395c2aaa741bd",
+        "rev": "e21fec321d73511849707a7585e4ea155ee4bf40",
         "type": "github"
       },
       "original": {
@@ -3055,17 +3055,14 @@
         "walker": "walker"
       },
       "locked": {
-        "lastModified": 1796022777,
-        "narHash": "sha256-xzR5zD1fMwyVd1S0j4k5UgO66+QEWydkKcgu+aBr1jI=",
-        "owner": "caspersonn",
-        "repo": "lkasper-hyprland",
-        "rev": "50ca4df9ba8c7d867292a6ec3d809f4bc1804790",
-        "type": "github"
+        "lastModified": 1796023274,
+        "narHash": "sha256-pAmQGE1oPtYWX43PQDQ7E1TydrFq2GHT9y188HsCkho=",
+        "path": "/home/casper/git/gh.caspersonn/lkasper-hyprland",
+        "type": "path"
       },
       "original": {
-        "owner": "caspersonn",
-        "repo": "lkasper-hyprland",
-        "type": "github"
+        "path": "/home/casper/git/gh.caspersonn/lkasper-hyprland",
+        "type": "path"
       }
     },
     "opencode-v2": {
@@ -3073,11 +3070,11 @@
         "nixpkgs": "nixpkgs_22"
       },
       "locked": {
-        "lastModified": 1792407980,
-        "narHash": "sha256-uMFZroW2PfRt9U/kpeD8y6ZaIzKMdjbbFP7J9oc2Xp8=",
+        "lastModified": 1796372632,
+        "narHash": "sha256-69sNA4KZMyR7wZPsxqhNHHsmlhaF5GJw86B4zld9zpc=",
         "owner": "anomalyco",
         "repo": "opencode",
-        "rev": "cec70f3ed6b64bf0e23a7c62325850ca25d3409b",
+        "rev": "8467d2884699e3c7b9c8e0e77a1b7b3d7caa01cd",
         "type": "github"
       },
       "original": {
@@ -4009,11 +4006,11 @@
     },
     "unstable": {
       "locked": {
-        "lastModified": 1794192123,
-        "narHash": "sha256-SvB8u5qaJAOwZZyZciqTVOg/rBoUs2w0sFTU6ED51AQ=",
+        "lastModified": 1796087880,
+        "narHash": "sha256-P2MPChVGraSc3Lt8RCUpTwu07reSinLxqmVV/rzq2io=",
         "owner": "NixOS",
         "repo": "nixpkgs",
-        "rev": "177d0540942fb205af6993b1d5fa0b57799e09f8",
+        "rev": "c555305170f8bdcc9d420912c04cdf3d6d61d08c",
         "type": "github"
       },
       "original": {

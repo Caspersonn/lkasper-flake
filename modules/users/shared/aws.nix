@@ -199,6 +199,22 @@
             source_profile = "postnl";
           };
 
+          "profile 001988425308_data_analyst_acc_prd" = {
+            sso_session = "postnl";
+            sso_account_id = "001988425308";
+            sso_role_name = "data_analyst_acc_prd";
+            region = "eu-west-1";
+            source_profile = "postnl";
+          };
+
+          "profile 784828900889_pnl_qs_ccoe_role" = {
+            sso_session = "postnl";
+            sso_account_id = "784828900889";
+            sso_role_name = "pnl_qs_ccoe_role";
+            region = "eu-west-1";
+            source_profile = "postnl";
+          };
+
           "profile 716904822663-vanderfeer" = {
             group = "Van der Feer";
             region = "eu-central-1";
