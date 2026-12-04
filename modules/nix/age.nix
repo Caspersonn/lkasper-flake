@@ -18,13 +18,20 @@
     generatePqKey = pkgs.writeShellScript "age-host-pq-key" ''
       set -eu
       PATH=${lib.makeBinPath [ pkgs.coreutils pkgs.age ]}
+      umask 077
       install -d -m 0755 /etc/age
+      # Leftovers from an earlier failed run (old temp naming).
+      rm -f ${pqKey}.?????? /etc/age/.host-pq.key.tmp.*
       if [ ! -s ${pqKey} ]; then
         echo "[agenix] generating post-quantum host identity ${pqKey}"
-        tmp="$(mktemp ${pqKey}.XXXXXX)"
-        chmod 0600 "$tmp"
-        age-keygen -pq -o "$tmp" 2>/dev/null
+        tmp="$(mktemp /etc/age/.host-pq.key.tmp.XXXXXX)"
+        trap 'rm -f "$tmp"' EXIT
+        # Not `-o`: age-keygen opens the output with O_EXCL and refuses the
+        # file mktemp already created.
+        age-keygen -pq > "$tmp"
+        age-keygen -y "$tmp" > /dev/null # sanity check before installing
         mv -f "$tmp" ${pqKey}
+        trap - EXIT
       fi
       chown root:root ${pqKey}
       chmod 0600 ${pqKey}
