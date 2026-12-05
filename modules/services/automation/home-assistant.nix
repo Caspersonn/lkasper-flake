@@ -25,6 +25,16 @@
       bathroomLight = "switch.bathroom_light";
       # Light turns off after this long without occupancy
       bathroomOffDelay = "00:00:30";
+
+      # SONOFF TRVZB valves take their control temperature from an external sensor
+      # pushed through `external_temperature_input` (Z2M syncs that itself).
+      bedroomSensorTemp = "sensor.bathroom_temperature_and_humidity_temperature";
+      radiatorValves = [
+        "living_room_radiator_valve"
+        "bedroom_radiator_valve"
+      ];
+      valveSensorSource = map (v: "select.${v}_temperature_sensor") radiatorValves;
+      valveExternalTemp = map (v: "number.${v}_external_temperature") radiatorValves;
     in
     {
       networking.firewall.allowedTCPPorts = [
@@ -269,6 +279,59 @@
                       ];
                     }
                   ];
+                }
+              ];
+            }
+            {
+              id = "radiator_valves_external_sensor_source";
+              alias = "Radiator valves use remote temperature";
+              mode = "single";
+              triggers = [
+                {
+                  trigger = "homeassistant";
+                  event = "start";
+                }
+              ];
+              conditions = [ ];
+              actions = [
+                {
+                  action = "select.select_option";
+                  target.entity_id = valveSensorSource;
+                  data.option = "remote_temperature";
+                }
+              ];
+            }
+            {
+              id = "radiator_valves_external_temperature";
+              alias = "Push bedroom temperature to radiator valves";
+              mode = "single";
+              max_exceeded = "silent";
+              triggers = [
+                {
+                  trigger = "state";
+                  entity_id = bedroomSensorTemp;
+                }
+                {
+                  trigger = "homeassistant";
+                  event = "start";
+                }
+                {
+                  # The valves fall back to their own sensor when the pushed value goes stale
+                  trigger = "time_pattern";
+                  minutes = "/15";
+                }
+              ];
+              conditions = [
+                {
+                  condition = "template";
+                  value_template = "{{ states('${bedroomSensorTemp}') | is_number }}";
+                }
+              ];
+              actions = [
+                {
+                  action = "number.set_value";
+                  target.entity_id = valveExternalTemp;
+                  data.value = "{{ states('${bedroomSensorTemp}') | float | round(1) }}";
                 }
               ];
             }

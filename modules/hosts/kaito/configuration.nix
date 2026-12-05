@@ -73,13 +73,15 @@ in {
       acme
       cv-luca
       vaultwarden
-      skyblock-minecraft
+      #skyblock-minecraft
       home-assistant
       aiostreams
       solidtime
 
       # Music
-      aurral-flows
+      navidrome
+      slskd
+      octo
 
       # System
       secrets
@@ -92,13 +94,6 @@ in {
 
     networking.hostName = hostname;
     programs.dconf.enable = true;
-
-    services.aurralFlows = {
-      enable = true;
-      connect = true;
-      clientDomain = "aurral.inspiravita.com";
-      legacyLibraryPath = "/mnt/audio/music";
-    };
 
     networking.firewall.allowedTCPPorts = [ 53 443 80 51820 4096 13420 ];
     networking.firewall.allowedUDPPorts = [ 53 ];
