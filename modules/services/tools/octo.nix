@@ -34,7 +34,7 @@
             Subsonic__Url = "http://127.0.0.1:4533";
             Subsonic__AutoDetectDownloadPath = "true";
             Library__DownloadPath = "/mnt/audio/music";
-            YouTube__ShimUrl = "http://127.0.0.1:8080";
+            YouTube__ShimUrl = "http://127.0.0.1:8081";
             Soulseek__BaseUrl = "http://127.0.0.1:5032";
             RadioSources__SoundsAlike = "false";
           };
@@ -49,6 +49,7 @@
           imageFile = images.yt-dlp-shim;
           networks = [ "host" ];
           environment = {
+            PORT = "8081";
             DOWNLOAD_ROOT = "/mnt/audio/music";
             YTDLP_PATH = "/opt/ytdlp/yt-dlp";
           };
