@@ -2,7 +2,7 @@
 
 ## 1. Prerequisites
 
-- [ ] 1.1 Manually read the Soulseek username/password from the old slskd config on kaito (`/var/lib/slskd-aurral/slskd.yml`) and store them in a new agenix secret (generic name, e.g. `music-slskd-credentials`)
+- [x] 1.1 Soulseek credentials in agenix: found `music-slskd.age` already existing in the secrets repo (owner + kaito recipients) holding `SLSKD_SLSK_USERNAME/PASSWORD` (Soulseek account `inspiravita-990eba` from the Oct 19 native attempt), slskd web admin creds and API key; pointed the slskd and octo modules at it (renamed from the planned `music-slskd-credentials.age`), and added `Soulseek__Username/Soulseek__Password` keys so the octo container receives its slskd web login via environmentFiles. Gotcha recorded: agenix 0.15 with non-interactive stdin ignores $EDITOR and uses `cp /dev/stdin` — feeding plaintext via stdin pipe is the only non-interactive edit path
 - [ ] 1.2 Create the DNS records for `navidrome.inspiravita.com` and `octo.inspiravita.com` pointing at kaito
 
 ## 2. Image pinning
@@ -26,7 +26,7 @@
 
 ## 5. Build and VM verification
 
-- [ ] 5.1 Run `nix flake check` and a kaito dry build (`nix build .#nixosConfigurations.kaito.config.system.build.toplevel`) with zero evaluation errors
+- [x] 5.1 Run `nix flake check` and a kaito dry build (`nix build .#nixosConfigurations.kaito.config.system.build.toplevel`) with zero evaluation errors — flake check + kaito toplevel dry build passed 2026-12-06 (docker-octo.service + docker-yt-dlp-shim.service units present in build; pre-existing warnings only: gdm rename on neko, aarch64 omitted; IFD built the pinned octo/shim pullImage derivations)
 - [ ] 5.2 Boot the stack in the kaito test VM (`nix run .#vm-kaito`): Navidrome scans `/mnt/audio/music`, Octo serves the Subsonic endpoint, external search returns results and a non-library track plays in full from YouTube
 - [ ] 5.3 In the VM: keep a streamed track, confirm slskd downloads it, the tagged file lands in `/mnt/audio/music`, a Navidrome rescan picks it up, and playback switches to local storage
 - [ ] 5.4 In the VM: confirm admin port 5275 is not reachable off-loopback and the new vhost proxies cleanly

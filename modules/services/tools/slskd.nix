@@ -2,10 +2,10 @@
 {
   flake.modules.nixos.slskd = { config, lib, pkgs, ... }:
     let
-      mediaCredentials = "${inputs.secrets}/music-slskd-credentials.age";
+      mediaCredentials = "${inputs.secrets}/music-slskd.age";
       hasMediaCredentials = builtins.pathExists mediaCredentials;
       credentialsFile = if hasMediaCredentials
-        then config.age.secrets.music-slskd-credentials.path
+        then config.age.secrets.music-slskd.path
         else pkgs.writeText "slskd-env-placeholder" ''
           SLSKD_SLSK_USERNAME=
           SLSKD_SLSK_PASSWORD=
@@ -21,7 +21,7 @@
       };
 
       age.secrets = lib.optionalAttrs hasMediaCredentials {
-        music-slskd-credentials.file = mediaCredentials;
+        music-slskd.file = mediaCredentials;
       };
 
       services.slskd = {

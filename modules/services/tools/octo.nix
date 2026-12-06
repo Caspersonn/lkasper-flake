@@ -1,7 +1,7 @@
 { inputs, ... }: {
   flake.modules.nixos.octo = { config, lib, pkgs, ... }:
     let
-      mediaCredentials = "${inputs.secrets}/music-slskd-credentials.age";
+      mediaCredentials = "${inputs.secrets}/music-slskd.age";
       hasMediaCredentials = builtins.pathExists mediaCredentials;
       images = pkgs.octo-images;
       octoConfig = "/var/lib/octo";
@@ -11,7 +11,7 @@
     in
     {
       age.secrets = lib.optionalAttrs hasMediaCredentials {
-        music-slskd-credentials.file = mediaCredentials;
+        music-slskd.file = mediaCredentials;
       };
 
       systemd.tmpfiles.settings."10-octo-dirs" = {
@@ -39,7 +39,7 @@
             RadioSources__SoundsAlike = "false";
           };
           environmentFiles = lib.optional hasMediaCredentials
-            config.age.secrets.music-slskd-credentials.path;
+            config.age.secrets.music-slskd.path;
           volumes = [ "${octoConfig}:/app/config" ];
           dependsOn = [ "yt-dlp-shim" ];
         };
@@ -47,9 +47,8 @@
         yt-dlp-shim = {
           image = "ghcr.io/winters27/octo-yt-dlp-shim:2026.12.02";
           imageFile = images.yt-dlp-shim;
-          networks = [ "host" ];
+          ports = [ "127.0.0.1:8081:8080" ];
           environment = {
-            PORT = "8081";
             DOWNLOAD_ROOT = "/mnt/audio/music";
             YTDLP_PATH = "/opt/ytdlp/yt-dlp";
           };
