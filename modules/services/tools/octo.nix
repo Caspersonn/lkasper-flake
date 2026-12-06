@@ -34,7 +34,7 @@
             Subsonic__Url = "http://127.0.0.1:4533";
             Subsonic__AutoDetectDownloadPath = "true";
             Library__DownloadPath = "/mnt/audio/music";
-            YouTube__ShimUrl = "http://127.0.0.1:8081";
+            YouTube__ShimUrl = "http://127.0.0.1:8082";
             Soulseek__BaseUrl = "http://127.0.0.1:5032";
             RadioSources__SoundsAlike = "false";
           };
@@ -47,7 +47,7 @@
         yt-dlp-shim = {
           image = "ghcr.io/winters27/octo-yt-dlp-shim:2026.12.02";
           imageFile = images.yt-dlp-shim;
-          ports = [ "127.0.0.1:8081:8080" ];
+          ports = [ "127.0.0.1:8082:8080" ];
           environment = {
             DOWNLOAD_ROOT = "/mnt/audio/music";
             YTDLP_PATH = "/opt/ytdlp/yt-dlp";
