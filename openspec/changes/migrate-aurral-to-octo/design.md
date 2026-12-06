@@ -36,6 +36,8 @@ The native `aurral.nix` module is referenced by no host import — dead code. Th
 ## Decisions
 
 ### D1: Octo runs as pinned Docker containers
+
+The yt-dlp shim's gunicorn bind port must not collide with other host services: on kaito the Zigbee2MQTT frontend (home-assistant.nix) owns 8080, so the shim sets `PORT=8081` (supported by the shim's app.py) and Octo's `YouTube__ShimUrl` points at 127.0.0.1:8081. Octo keeps host networking, so a shim failure propagates through the oci-containers `dependsOn` Requires edge; both units restart together.
 Containers: `ghcr.io/winters27/octo` and `ghcr.io/winters27/octo-yt-dlp-shim` now, octo-sonic later if wanted. Rationale: octo-sonic is Docker-only today, the yt-dlp shim wants a Python venv plus deno, and kaito already runs Docker with a `dockerTools.pullImage` pinning pattern (`_images.nix` + overlay entry). Alternative rejected: native binaries + systemd units.
 
 ### D2: Navidrome is the native nixpkgs module against the existing library and state
@@ -45,6 +47,8 @@ Containers: `ghcr.io/winters27/octo` and `ghcr.io/winters27/octo-yt-dlp-shim` no
 The container is dropped. `services.slskd` from nixpkgs runs declaratively with a generic name, state at `/var/lib/slskd` (the pre-existing dir of the earlier attempt; its downloads/incomplete structure is reusable) and config generated from the nix config plus an agenix secret holding the Soulseek username/password. The credentials are captured once, by hand, from the old generated `slskd.yml`, then `/var/lib/slskd-aurral` is deleted. Shares point at the library tree. Alternative rejected: keeping the container with its generated config — that contradicts "no setup scripts, declarative, generic naming".
 
 Module-level detail discovered during apply: the nixpkgs module makes `environmentFile` a mandatory option, so until the agenix secret exists a placeholder env file with empty credentials is wired in (evaluation and build succeed; Soulseek login stays offline). Soulseek listen port stays 50310 (matching the existing router forward); the web UI binds 127.0.0.1:5032.
+
+Sandbox detail discovered during apply: the module derives `ReadOnlyPaths` from `shares.directories` and adds the downloads dir to `ReadWritePaths`. With both set to `/mnt/audio/music` the identical path landed in both lists and systemd mounts it read-only, making slskd fail its startup write check ("exists, but is not writeable"). Verified by unprivileged repro on kaito: same path in both lists → write refused; read-only parent + read-write child → write succeeds. Fix: shares point at the parent `/mnt/audio` (read-only), downloads stay in the child `/mnt/audio/music` (writable). Same content is shared; the leftover empty dirs under `/mnt/audio` are deleted in the cleanup anyway.
 
 ### D4: Vhosts renamed to default-standard subdomains
 The old vhost, its ACME certificate and any domain named after the retired application are removed. Two vhosts follow the default standard: `navidrome.inspiravita.com` proxies 127.0.0.1:4533 (Navidrome) and `octo.inspiravita.com` proxies 127.0.0.1:5274 (Octo) with websockets. DNS records for both names are manual prerequisites before ACME can issue.

@@ -31,7 +31,7 @@
         settings = {
           remote_file_management = true;
           directories.downloads = "/mnt/audio/music";
-          shares.directories = [ "/mnt/audio/music" ];
+          shares.directories = [ "/mnt/audio" ];
           soulseek.listen_port = 50310;
           web = {
             address = "127.0.0.1";
