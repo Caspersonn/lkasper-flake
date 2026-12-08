@@ -9,6 +9,7 @@ flake.modules.nixos.kaito = { config, pkgs, modulesPath, ... }: {
   boot.initrd.kernelModules = [ ];
   boot.kernelModules = [ "kvm-intel" ];
   boot.extraModulePackages = [ ];
+  boot.kernelParams = [ "nvme_core.default_ps_max_latency_us=0" ];
 
   fileSystems."/" =
     { device = "/dev/disk/by-uuid/afeade7f-d6ef-49d5-b71f-0fc1784a8607";
