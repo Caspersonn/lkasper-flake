@@ -17,11 +17,11 @@
       age = {
         secrets = {
           twenty_server_environment = {
-            file = ../../../secrets/twenty_server_environment.age;
+            file = "${inputs.secrets}/twenty_server_environment.age";
             mode = "600";
           };
           twenty_worker_environment = {
-            file = ../../../secrets/twenty_worker_environment.age;
+            file = "${inputs.secrets}/twenty_worker_environment.age";
             mode = "600";
           };
         };

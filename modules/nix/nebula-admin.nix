@@ -11,7 +11,8 @@
           pkgs.git
           pkgs.coreutils
           pkgs.nix
-          inputs.agenix.packages.${system}.default
+          # Bundled age 1.2.1 can't handle age1pq1 recipients.
+          (inputs.agenix.packages.${system}.default.override { inherit (pkgs) age; })
         ];
 
         text = ''
@@ -19,14 +20,28 @@
           CA_DURATION="''${NEBULA_CA_DURATION:-87600h}"
           NODE_DURATION="''${NEBULA_NODE_DURATION:-43800h}"
           CERT_VERSION="''${NEBULA_CERT_VERSION:-2}"
-          IDENTITY="''${NEBULA_IDENTITY:-$HOME/.ssh/id_ed25519}"
+          # Writable checkout of the secrets flake input (Caspersonn/lkasper-flake-secrets).
+          SECRETS="''${NEBULA_SECRETS_DIR:-$HOME/git/gh.caspersonn/lkasper-flake-secrets}"
+
+          # NEBULA_IDENTITY pins one key; otherwise try the PQ identity, then the legacy ssh key.
+          ID_ARGS=()
+          if [ -n "''${NEBULA_IDENTITY:-}" ]; then
+            ID_ARGS=( -i "$NEBULA_IDENTITY" )
+          else
+            for id in "''${XDG_CONFIG_HOME:-$HOME/.config}/age/pq.key" "$HOME/.ssh/id_ed25519"; do
+              if [ -f "$id" ]; then ID_ARGS+=( -i "$id" ); fi
+            done
+          fi
+          IDENTITY="''${ID_ARGS[*]}"
 
           die() { printf 'nebula-admin: %s\n' "$*" >&2; exit 1; }
           info() { printf '%s\n' "$*" >&2; }
 
           REPO="$(git rev-parse --show-toplevel 2>/dev/null)" \
             || die "not inside a git repository"
-          SECRETS="$REPO/secrets"
+          [ -f "$SECRETS/secrets.nix" ] \
+            || die "no secrets.nix in $SECRETS — clone the secrets repo or set NEBULA_SECRETS_DIR"
+          [ "''${#ID_ARGS[@]}" -gt 0 ] || die "no age identity found — set NEBULA_IDENTITY"
 
           REG="$(nix --extra-experimental-features 'nix-command flakes' eval --json "$REPO#nebula")" \
             || die "could not read the mesh — new hosts must be staged, flakes ignore untracked files"
@@ -47,12 +62,12 @@
           }
 
           encrypt() {
-            ( cd "$SECRETS" && agenix -i "$IDENTITY" -e "$2" < "$1" >/dev/null )
-            git -C "$REPO" add -- "secrets/$2"
+            ( cd "$SECRETS" && agenix "''${ID_ARGS[@]}" -e "$2" < "$1" >/dev/null )
+            git -C "$SECRETS" add -- "$2"
           }
 
           decrypt() {
-            ( cd "$SECRETS" && agenix -i "$IDENTITY" -d "$1" )
+            ( cd "$SECRETS" && agenix "''${ID_ARGS[@]}" -d "$1" )
           }
 
           have() { [ -f "$SECRETS/$1" ]; }
@@ -172,7 +187,7 @@
           }
 
           cmd_rekey() {
-            ( cd "$SECRETS" && agenix -i "$IDENTITY" --rekey )
+            ( cd "$SECRETS" && agenix "''${ID_ARGS[@]}" --rekey )
           }
 
           usage() {
@@ -183,7 +198,7 @@
             init-ca [--force]        create the mesh CA
             sign [--force] <host>    sign one host from the registry
             sign-all [--force]       sign every host without a certificate
-            rekey                    re-encrypt secrets/ after a recipient change
+            rekey                    re-encrypt the secrets repo after a recipient change
           USAGE
           }
 

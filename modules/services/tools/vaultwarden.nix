@@ -6,8 +6,7 @@
       {
       services.nginx.enable = true;
 
-      age.identityPaths = [ "/etc/ssh/ssh_host_ed25519_key" ];
-      age.secrets.vaultwarden.file = ../../../secrets/vaultwarden.age;
+      age.secrets.vaultwarden.file = "${inputs.secrets}/vaultwarden.age";
 
       services.vaultwarden = {
         enable = true;

@@ -13,7 +13,7 @@
       };
       secretFile = lib.mkOption {
         type = lib.types.path;
-        default = ../../../secrets/wireguard-private.age;
+        default = "${inputs.secrets}/wireguard-private.age";
         description = "Path to the age-encrypted private key file";
       };
     };
@@ -21,7 +21,6 @@
     config = let cfg = config.custom.wireguard; in {
       networking.firewall.allowedUDPPorts = [ 51820 ];
 
-      age.identityPaths = [ "/etc/ssh/ssh_host_ed25519_key" ];
       age.secrets.${cfg.privateKeySecret}.file = cfg.secretFile;
 
       networking.wg-quick.interfaces = {

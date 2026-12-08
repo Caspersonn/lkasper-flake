@@ -1,4 +1,4 @@
-{ self, ... }: {
+{ inputs, self, ... }: {
   flake.modules.homeManager.shared-atuin = { config, lib, pkgs, unstable, ... }:
   let
     username = config.home.username;
@@ -19,11 +19,10 @@
 
     home.sessionVariables.ATUIN_CONFIG_DIR = "${config.xdg.configHome}/atuin";
 
-    age.identityPaths = lib.mkIf (!systemSecrets) [ "${config.home.homeDirectory}/.ssh/id_ed25519" ];
     age.secrets = lib.mkIf (!systemSecrets) (builtins.listToAttrs (map (kind: {
       name = secretName kind;
       value = {
-        file = ../../../secrets + "/${secretName kind}.age";
+        file = "${inputs.secrets}/${secretName kind}.age";
         mode = "0400";
         path = "${config.xdg.stateHome}/atuin/credentials/${kind}";
       };

@@ -7,6 +7,10 @@
     nixpkgs2405.url = "github:NixOS/nixpkgs/nixos-24.05";
     unstable.url = "github:NixOS/nixpkgs/nixos-unstable";
     agenix.url = "github:ryantm/agenix";
+    secrets = {
+      url = "git+ssh://git@github.com/Caspersonn/lkasper-flake-secrets";
+      flake = false;
+    };
     bmc.url = "github:wearetechnative/bmc";
     race.url = "github:wearetechnative/race";
     jsonify-aws-dotfiles.url = "github:wearetechnative/jsonify-aws-dotfiles";
@@ -43,7 +47,7 @@
     import-tree.url = "github:vic/import-tree";
     pokemon-tracker.url = "github:Caspersonn/pokemon-tracker";
     omarchy-nix = {
-      url = "github:caspersonn/lkasper-hyprland";
+      url = "/home/casper/git/gh.caspersonn/lkasper-hyprland";
       inputs.nixpkgs.follows = "nixpkgs";
       inputs.home-manager.follows = "home-manager";
     };

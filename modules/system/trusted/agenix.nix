@@ -4,7 +4,7 @@
 
     age.secrets = let
       keyconf = keyname: {
-        file = ../../../secrets/${keyname}.age;
+        file = "${inputs.secrets}/${keyname}.age";
         path = "/tmp/${keyname}";
         owner = "casper";
         group = "users";
@@ -12,7 +12,7 @@
       };
 
       keyconf_root = keyname: {
-        file = ../../../secrets/${keyname}.age;
+        file = "${inputs.secrets}/${keyname}.age";
         path = "/tmp/${keyname}";
         owner = "root";
         group = "root";
@@ -20,7 +20,7 @@
       };
 
       home-manager = keyname: service: cfgtype: {
-        file = ../../../secrets/${keyname}.age;
+        file = "${inputs.secrets}/${keyname}.age";
         path = "/home/casper/.config/${service}/config.${cfgtype}";
         owner = "casper";
         group = "users";

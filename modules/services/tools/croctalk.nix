@@ -1,7 +1,6 @@
 { inputs, ... }: {
   flake.modules.nixos.croctalk = { config, pkgs, ... }: {
-    age.identityPaths = [ "/etc/ssh/ssh_host_ed25519_key" ];
-    age.secrets.".env".file = ../../../secrets/.env.age;
+    age.secrets.".env".file = "${inputs.secrets}/.env.age";
 
     systemd.services.croctalk = {
       description = "Croctalk Service";

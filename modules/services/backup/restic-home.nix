@@ -1,4 +1,4 @@
-{ config, lib, ... }:
+{ inputs, config, lib, ... }:
 let
   backup = config.casper.backup;
 in
@@ -8,7 +8,7 @@ in
       host = config.networking.hostName;
       registered = backup.clients ? ${host};
       client = backup.clients.${host} or { extraExcludes = [ ]; extraIncludes = [ ]; };
-      secret = name: ../../../secrets + "/${name}";
+      secret = name: "${inputs.secrets}/${name}";
 
       # Ordered restic patterns: absolute patterns also match everything below
       # them and the last matching pattern wins. An excluded directory is never

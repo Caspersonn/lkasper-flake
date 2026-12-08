@@ -8,7 +8,7 @@
     };
     programs.opencode = {
       enable = true;
-      package = inputs.opencode-v2.packages."${pkgs.system}".default;
+      package = unstable.opencode;
       enableMcpIntegration = true;
 
       agents = ./agents;

@@ -5,6 +5,18 @@ ALLARGS=("$@");CMDS=();DESC=();NARGS=$#;ARG1=$1;make_command(){ CMDS+=($1);DESC+
 
 EXTRA_ARG=$2
 
+# Writable checkout of the secrets flake input (Caspersonn/lkasper-flake-secrets).
+SECRETS_DIR="${SECRETS_DIR:-$HOME/git/gh.caspersonn/lkasper-flake-secrets}"
+
+# Decrypt a secret with the PQ identity and/or the legacy ssh key (needs age >= 1.3).
+age_decrypt(){
+  local ids=()
+  for k in "${XDG_CONFIG_HOME:-$HOME/.config}/age/pq.key" "$HOME/.ssh/id_ed25519"; do
+    if [ -f "$k" ]; then ids+=(-i "$k"); fi
+  done
+  age --decrypt "${ids[@]}" "$SECRETS_DIR/$1"
+}
+
 make_command "nixclean" "Run nix garbage collector"
 nixclean(){
   sudo nix-collect-garbage -d
@@ -91,10 +103,12 @@ up_machine(){
   # List of hostnames that need resource limitations
   LIMITED_HOSTS="harry hurry"
 
+  # Evaluate as the invoking user (needs the GitHub SSH key to fetch the private
+  # `secrets` flake input); only activation is elevated via --sudo.
   if echo "$LIMITED_HOSTS" | grep -wq "$HOSTNAME"; then
-    sudo nixos-rebuild switch --flake .#$HOSTNAME --max-jobs 1 -j 1 --cores 1
+    nixos-rebuild switch --sudo --flake .#$HOSTNAME --max-jobs 1 -j 1 --cores 1
   else
-    sudo nixos-rebuild switch --flake .#$HOSTNAME
+    nixos-rebuild switch --sudo --flake .#$HOSTNAME
   fi
 
   # Only sync if nixos-rebuild succeeded
@@ -117,14 +131,14 @@ setup_aws_key(){
     cp ~/.aws/credentials ~/.aws/credentials.bak
     chmod 600 ~/.aws/credentials.bak
   fi
-  age --decrypt -i ~/.ssh/id_ed25519 ./secrets/aws_credentials.age > ~/.aws/credentials
+  age_decrypt aws_credentials.age > ~/.aws/credentials
   chmod 600 ~/.aws/credentials
 
   if [ ~/.aws/config ]; then
     cp ~/.aws/config ~/.aws/config.bak
     chmod 600 ~/.aws/config.bak
   fi
-  age --decrypt -i ~/.ssh/id_ed25519 ./secrets/aws_config.age > ~/.aws/config
+  age_decrypt aws_config.age > ~/.aws/config
   chmod 600 ~/.aws/config
 
   copy_aws_other_accounts
@@ -140,7 +154,7 @@ technativeawsupdate(){
 
 make_command "copy_aws_other_accounts" "copy AWS other accounts"
 copy_aws_other_accounts(){
-  age --decrypt -i ~/.ssh/id_ed25519 ./secrets/aws-accounts.json.age > ~/.aws/other_accounts.json
+  age_decrypt aws-accounts.json.age > ~/.aws/other_accounts.json
   chmod 600 ~/.aws/other_accounts.json
   echo "Don't forget to run home-manager again"
 
@@ -156,7 +170,7 @@ copy_privkey_to_remote(){
   ssh -o PubkeyAuthentication=no -o PreferredAuthentications=password ${ALLARGS[1]} "mkdir -p ~/.ssh && chmod 700 ~/.ssh"
   echo
   echo "Decrypt key for sending to remote"
-  KEY="$(age --decrypt -i ~/.ssh/id_ed25519 ./secrets/pimprived.age)"
+  KEY="$(age_decrypt pimprived.age)"
   echo
   echo "Making 2nd SSH connection"
   echo "$KEY" | ssh -o PubkeyAuthentication=no -o PreferredAuthentications=password ${ALLARGS[1]} "cat > ~/.ssh/id_ed25519"

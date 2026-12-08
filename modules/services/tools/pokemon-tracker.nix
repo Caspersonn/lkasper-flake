@@ -4,8 +4,7 @@
         inputs.pokemon-tracker.nixosModules.default
     ];
 
-    age.identityPaths = [ "/etc/ssh/ssh_host_ed25519_key" ];
-    age.secrets."pokemon_tracker_nextauth".file = ../../../secrets/pokemon_tracker_nextauth.age;
+    age.secrets."pokemon_tracker_nextauth".file = "${inputs.secrets}/pokemon_tracker_nextauth.age";
 
     services.pokemon-tracker = {
       enable = true;

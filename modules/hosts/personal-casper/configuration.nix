@@ -113,7 +113,7 @@ in {
     # WireGuard
     custom.wireguard.address = "10.100.0.2/24";
     custom.wireguard.privateKeySecret = "wireguard";
-    custom.wireguard.secretFile = ../../../secrets/wireguard-private.age;
+    custom.wireguard.secretFile = "${inputs.secrets}/wireguard-private.age";
 
     # i2c for DDC/CI (host-specific)
     hardware.i2c.enable = true;
