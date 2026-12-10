@@ -90,7 +90,7 @@ Extract base config from `casper-*` modules, removing user-specific values.
   - Test: `builtins.path` with `config.home.homeDirectory` (may need alternative approach)
 - [x] 5.5 Create `modules/users/lucak/home-manager.nix` — `lucak` HM composition
   - Import: all shared modules + shared-technative + lucak-aws
-  - Import: omarchy-nix lkh-* modules (same desktop)
+  - Import: lkasper-hyprland lkh-* modules (same desktop)
   - Override: git identity, werk zsh aliases (tfplan, tfapply, aws-switch, bcd, bcdc)
   - Override: oh-my-zsh plugins (add "aws" + "terraform")
   - Override: Firefox work profile (Outlook, AWS extensions)
@@ -103,7 +103,7 @@ Extract base config from `casper-*` modules, removing user-specific values.
   - Keep: `casper-nextcloud`, `casper-vesktop`, `casper-smug` imports
   - Add inline overrides: git identity, personal zsh aliases, personal Firefox profile
   - Add inline: librewolf config (disabled, simple)
-  - Keep: omarchy-nix lkh-* imports
+  - Keep: lkasper-hyprland lkh-* imports
 - [x] 6.2 Fix `casper/programs/nextcloud/default.nix`
   - Fix: `/home/casper/Documents` → `${config.home.homeDirectory}/Documents`
 - [x] 6.3 Verify casper-vesktop needs no changes

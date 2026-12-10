@@ -20,7 +20,7 @@ The dendritic pattern supports two key aspect patterns for this refactor:
 - Must work with existing `makeHomeConf` helper (supports `username` and `homedir` parameters)
 - All modules must follow import-tree conventions (`{ inputs, ... }:` wrapper, git-tracked)
 - `lucak` and `casper` share the same SSH key and git identity
-- The `omarchy-nix` `lkh-*` modules remain unchanged (external dependency)
+- The `lkasper-hyprland` `lkh-*` modules remain unchanged (external dependency)
 - Hardcoded `/home/casper/` paths must be fixed during migration
 
 ### Stakeholders
@@ -45,7 +45,7 @@ The dendritic pattern supports two key aspect patterns for this refactor:
 
 - Changing desktop environment functionality or keybindings
 - Creating different Hyprland themes per user (user will do this separately)
-- Migrating `omarchy-nix` modules or changing how they work
+- Migrating `lkasper-hyprland` modules or changing how they work
 - Refactoring system-wide NixOS modules (only `technative.nix` is affected)
 - Setting up agenix secrets for `lucak` (can be done separately)
 
@@ -101,8 +101,8 @@ modules/users/shared/
 ```nix
 { inputs, self, ... }: {
   flake.modules.homeManager.casper = { pkgs, config, ... }: {
-    imports = with inputs.self.modules.homeManager; (with inputs.omarchy-nix.homeManagerModules; [
-      # Omarchy-nix (Hyprland desktop)
+    imports = with inputs.self.modules.homeManager; (with inputs.lkasper-hyprland.homeManagerModules; [
+      # lkasper-hyprland (Hyprland desktop)
       lkh-themes lkh-ags lkh-hyprland lkh-ghostty lkh-hyprlock
       lkh-hyprpaper lkh-hypridle lkh-btop lkh-zsh lkh-starship
       lkh-direnv lkh-fonts lkh-zoxide lkh-hyprshot
@@ -173,8 +173,8 @@ modules/users/shared/
 ```nix
 { inputs, self, ... }: {
   flake.modules.homeManager.lucak = { pkgs, config, ... }: {
-    imports = with inputs.self.modules.homeManager; (with inputs.omarchy-nix.homeManagerModules; [
-      # Omarchy-nix (zelfde Hyprland desktop)
+    imports = with inputs.self.modules.homeManager; (with inputs.lkasper-hyprland.homeManagerModules; [
+      # lkasper-hyprland (zelfde Hyprland desktop)
       lkh-themes lkh-ags lkh-hyprland lkh-ghostty lkh-hyprlock
       lkh-hyprpaper lkh-hypridle lkh-btop lkh-zsh lkh-starship
       lkh-direnv lkh-fonts lkh-zoxide lkh-hyprshot

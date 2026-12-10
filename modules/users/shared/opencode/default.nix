@@ -58,6 +58,9 @@
               JIRA_URL = "https://postnl.atlassian.net";
               JIRA_USERNAME = "luca.kasper@postnl.nl";
               JIRA_API_TOKEN = "{file:/run/agenix/jira-api-token-postnl}";
+              CONFLUENCE_URL = "https://postnl.atlassian.net/wiki";
+              CONFLUENCE_USERNAME = "luca.kasper@postnl.nl";
+              CONFLUENCE_API_TOKEN = "{file:/run/agenix/jira-api-token-postnl}";
             };
             enabled = true;
           };

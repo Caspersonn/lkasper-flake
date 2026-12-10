@@ -72,7 +72,6 @@
           requests
           telegram-text
           tiktoken
-          toggl-cli
           boto3
         ]))
     ];

@@ -35,8 +35,8 @@ in {
     imports = with inputs.self.modules.nixos; [
       inputs.spicetify-nix.nixosModules.default
 
-      inputs.omarchy-nix.nixosModules.lkh-system
-      inputs.omarchy-nix.nixosModules.lkh-hyprland
+      inputs.lkasper-hyprland.nixosModules.lkh-system
+      inputs.lkasper-hyprland.nixosModules.lkh-hyprland
 
       inputs.nixos-hardware.nixosModules.framework-13-7040-amd
 

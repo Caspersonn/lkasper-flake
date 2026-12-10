@@ -33,8 +33,8 @@ in {
       inputs.spicetify-nix.nixosModules.default
 
       # lkasper-hyprland
-      inputs.omarchy-nix.nixosModules.lkh-system
-      inputs.omarchy-nix.nixosModules.lkh-hyprland
+      inputs.lkasper-hyprland.nixosModules.lkh-system
+      inputs.lkasper-hyprland.nixosModules.lkh-hyprland
 
       # System Configuration
       system-default
