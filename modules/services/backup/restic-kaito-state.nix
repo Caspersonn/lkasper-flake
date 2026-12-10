@@ -129,5 +129,16 @@ in
           };
         };
       };
+
+      systemd.services = {
+        "restic-backups-state-s3".serviceConfig = {
+          IOReadBandwidthMax = "/dev/nvme0n1 100M";
+          IOWriteBandwidthMax = "/dev/nvme0n1 50M";
+        };
+        "restic-backups-maint-s3-kaito".serviceConfig = {
+          IOReadBandwidthMax = "/dev/nvme0n1 100M";
+          IOWriteBandwidthMax = "/dev/nvme0n1 50M";
+        };
+      };
     };
 }

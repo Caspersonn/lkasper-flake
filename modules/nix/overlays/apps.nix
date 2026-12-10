@@ -28,7 +28,7 @@
         };
       in
       {
-        aurral-flows-image = final.callPackage ./_aurral-image.nix { };
+        octo-images = final.callPackage ./octo-images/_images.nix { };
 
         bambu-studio-device-page = prev.stdenv.mkDerivation {
           pname = "bambu-studio-device-page";
