@@ -7,7 +7,10 @@
 
     services.printing = {
       enable = true;
-      drivers = [ pkgs.cups-brother-dcpl3550cdw ];
+      drivers = [
+        pkgs.cups-brother-dcpl3550cdw
+        pkgs.cnijfilter2 # Canon PIXMA (MG3650 etc.)
+      ];
     };
 
     services.avahi = {

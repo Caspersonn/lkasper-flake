@@ -8,7 +8,7 @@ All home-manager modules are currently tied to user `casper`, including work-spe
 - **Duplication across users**: `antonia-zsh` is nearly identical to `casper-zsh` (including TechNative aliases that don't belong there), `antonia-neovim` is identical to `casper-neovim`
 - **System-wide work packages**: `modules/programs/work/technative.nix` installs ~50 work packages system-wide for all users, even on the gaming PC
 - **Hardcoded paths**: Several modules reference `/home/casper/` instead of `$HOME` or `config.home.homeDirectory`
-- **Inactive module clutter**: ~16 HM modules are registered but not imported (replaced by `omarchy-nix`)
+- **Inactive module clutter**: ~16 HM modules are registered but not imported (replaced by `lkasper-hyprland`)
 
 The user wants a separate `lucak` user for work to achieve mental separation between work and personal contexts (logging out/in is the desired switch mechanism).
 
@@ -82,7 +82,7 @@ Remove all packages (moved to `shared-technative` HM module). Keep only what's t
 ### 7. Clean up inactive modules
 
 Move ~16 unused modules to `_unused/` (ignored by `import-tree` via `/_` prefix):
-- Legacy Hyprland HM modules (replaced by `omarchy-nix` `lkh-*` modules)
+- Legacy Hyprland HM modules (replaced by `lkasper-hyprland` `lkh-*` modules)
 - Unused themes (`casper-catppuccin`, `casper-gruvbox`)
 - Unused desktop configs (`casper-gnome`, `casper-kitty`, `casper-ghostty`, `casper-hyprland` wrapper)
 - Unused antonia KDE config

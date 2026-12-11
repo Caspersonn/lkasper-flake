@@ -28,7 +28,7 @@
         };
       in
       {
-        aurral-flows-image = final.callPackage ./_aurral-image.nix { };
+        octo-images = final.callPackage ./octo-images/_images.nix { };
 
         bambu-studio-device-page = prev.stdenv.mkDerivation {
           pname = "bambu-studio-device-page";
@@ -110,16 +110,6 @@
         #      hash = "sha256-C2VfW3ThPEZ37YkX7ejlyumLnWa9oij333d5c4yfZxc=";
         #    };
         #  });
-        python311Packages = prev.python311Packages // {
-          toggl-cli = prev.python311Packages.toggl-cli.overrideAttrs (old: rec {
-            version = "3.0.2";
-            src = prev.fetchPypi {
-              pname = "togglCli";
-              inherit version;
-              hash = "sha256-IGbd7Zgx1ovhHVheHJ1GXEYlhKxgpVRVmVpN2Xjn6mU="; 
-            };
-          });
-        };
         matterbridge = prev.buildGoModule rec {
           name = "matterbridge";
           src = prev.fetchFromGitHub {

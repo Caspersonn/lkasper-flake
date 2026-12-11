@@ -1,7 +1,7 @@
 { inputs, self, ... }: {
   flake.modules.homeManager.casper = { pkgs, config, ... }: {
-    imports = with inputs.self.modules.homeManager; (with inputs.omarchy-nix.homeManagerModules; [
-      # Omarchy-nix (Hyprland desktop)
+    imports = with inputs.self.modules.homeManager; (with inputs.lkasper-hyprland.homeManagerModules; [
+      # lkasper-hyprland (Hyprland desktop)
       #lkh-ags
       lkh-quickshell
       lkh-btop

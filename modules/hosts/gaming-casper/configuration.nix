@@ -33,8 +33,8 @@ in {
       inputs.spicetify-nix.nixosModules.default
 
       # lkasper-hyprland
-      inputs.omarchy-nix.nixosModules.lkh-system
-      inputs.omarchy-nix.nixosModules.lkh-hyprland
+      inputs.lkasper-hyprland.nixosModules.lkh-system
+      inputs.lkasper-hyprland.nixosModules.lkh-hyprland
 
       # System Configuration
       system-default
@@ -49,6 +49,9 @@ in {
       nixpkgs
       age
       docker
+
+      # Hosts the kaito VM (bridge br0, USB dongles, disk on /mnt/Second Drive)
+      kaito-vm-host
 
       # Home manager
       hm-nixos

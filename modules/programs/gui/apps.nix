@@ -11,7 +11,7 @@
       video-trimmer
       blanket
       aonsoku
-      supersonic-wayland
+      supersonic
 
       # Development
       pgadmin4-desktopmode
