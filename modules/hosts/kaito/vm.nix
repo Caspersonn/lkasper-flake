@@ -225,6 +225,11 @@ let
       boot.kernelParams = [ "net.ifnames=0" ];
       services.openthread-border-router.backboneInterfaces = lib.mkForce [ "eth0" ];
 
+      # Root SSH (key only; sshd default PermitRootLogin = prohibit-password) for
+      # running kaito-restore. Same key as casper.
+      users.users.root.openssh.authorizedKeys.keys =
+        config.users.users.casper.openssh.authorizedKeys.keys;
+
       # The throttles in restic-kaito-state name kaito's NVMe.
       systemd.services = {
         restic-backups-state-s3 = {
