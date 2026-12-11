@@ -108,6 +108,7 @@ in {
       cato-client
       linny-mcp
       #llama-cpp
+      cv-luca
 
       # System
       secrets

@@ -50,6 +50,9 @@ in {
       age
       docker
 
+      # Hosts the kaito VM (bridge br0, USB dongles, disk on /mnt/Second Drive)
+      kaito-vm-host
+
       # Home manager
       hm-nixos
       hm-users

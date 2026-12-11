@@ -65,7 +65,6 @@
               'max_presses_supported = max_presses_supported or 2'
           '';
         });
-        openFirewall = true;
         extraComponents = [
           # Components required to complete the onboarding
           "analytics"
