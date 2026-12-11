@@ -68,6 +68,7 @@ in {
       atuin
       bluetooth-receiver
       #rtcwake
+      opencode-server
 
       # Tools
       acme
@@ -95,7 +96,7 @@ in {
     networking.hostName = hostname;
     programs.dconf.enable = true;
 
-    networking.firewall.allowedTCPPorts = [ 53 443 80 51820 4096 13420 ];
+    networking.firewall.allowedTCPPorts = [ 53 443 80 51820 13420 ];
     networking.firewall.allowedUDPPorts = [ 53 ];
 
     services.xserver.displayManager.gdm.autoSuspend = false;
