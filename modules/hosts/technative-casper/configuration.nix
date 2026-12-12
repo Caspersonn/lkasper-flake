@@ -109,6 +109,7 @@ in {
       linny-mcp
       #llama-cpp
       cv-luca
+      opencode-server
 
       # System
       secrets

@@ -98,6 +98,7 @@ in {
       flatpak
       lact
       wireguard
+      opencode-server
       #postgres
 
       # System
@@ -114,7 +115,6 @@ in {
     custom.wireguard.privateKeySecret = "wireguard-gaming-casper";
     custom.wireguard.secretFile = "${inputs.secrets}/wireguard-private-gaming-casper.age";
 
-    networking.firewall.allowedTCPPorts = [ 4096 ];
     #networking.firewall.allowedUDPPorts = [ 27015 27016];
 
     # State version
