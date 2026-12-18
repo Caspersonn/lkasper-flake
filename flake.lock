@@ -3476,11 +3476,11 @@
     "secrets": {
       "flake": false,
       "locked": {
-        "lastModified": 1796998573,
-        "narHash": "sha256-OQJrX3DrsG0kCY56V48rwuXaRbOAlXDN/OGTeVGhONE=",
+        "lastModified": 1797589237,
+        "narHash": "sha256-dRFxGId/ccqcRbmqfepRyT4unVn7uLSzg3YhXLbbdBA=",
         "ref": "refs/heads/main",
-        "rev": "d94f482c528b12ace406ea6bb0925d1374671f61",
-        "revCount": 4,
+        "rev": "b0bb9962a94f103e692567424bd05663d36ecba1",
+        "revCount": 6,
         "type": "git",
         "url": "ssh://git@github.com/Caspersonn/lkasper-flake-secrets"
       },
