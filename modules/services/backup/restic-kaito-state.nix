@@ -71,7 +71,7 @@ in
           extraOptions = [ "s3.region=${backup.s3.region}" ];
           passwordFile = config.age.secrets.restic-kaito-password.path;
           environmentFile = config.age.secrets.restic-kaito-env.path;
-          paths = [ "/var/lib" dumpDir ];
+          paths = [ "/var/lib" dumpDir "/mnt/audio/music" ];
           initialize = true;
           backupPrepareCommand = prepare;
           exclude = [

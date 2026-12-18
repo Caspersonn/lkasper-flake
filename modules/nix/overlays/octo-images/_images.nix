@@ -18,4 +18,13 @@
     os = "linux";
     arch = "amd64";
   };
+  mornye = dockerTools.pullImage {
+    imageName = "ghcr.io/mornyeapp/mornye-python";
+    imageDigest = "sha256:8840ab3f1dd623ae8a5290057b35f9a512acc5339bf1e2c96a29ca3f9aaee65c";
+    sha256 = "sha256-TB2hepiWRjq9DUulXCVC2rka0vz+tBe8WdI81up1dYU=";
+    finalImageName = "ghcr.io/mornyeapp/mornye-python";
+    finalImageTag = "1.0.5";
+    os = "linux";
+    arch = "amd64";
+  };
 }

@@ -1,0 +1,4 @@
+schema: spec-driven
+created: 2026-12-17
+goal: Configure Octo to fall back to a pinned official Mornye service when
+  Soulseek cannot supply a track

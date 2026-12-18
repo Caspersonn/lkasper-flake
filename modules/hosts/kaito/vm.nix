@@ -114,7 +114,7 @@ let
 
           restic-state-s3 snapshots --host kaito --tag state
           echo
-          echo "This stops (nearly) all services and overwrites /var/lib and /var/backup"
+          echo "This stops (nearly) all services and overwrites /var/lib, /var/backup and /mnt/audio/music"
           echo "with snapshot '$snapshot'. Type 'restore' to continue."
           read -r answer
           [ "$answer" = restore ] || exit 1
@@ -132,14 +132,18 @@ let
           restic-state-s3 restore "$snapshot" --host kaito --tag state \
             --target ${restoreDir} --include /var/lib/nixos
 
-          echo "== restoring /var/lib and /var/backup"
+          echo "== restoring /var/lib, /var/backup and /mnt/audio/music"
           restic-state-s3 restore "$snapshot" --host kaito --tag state \
             --target / --exclude /var/lib/nixos --exclude ${restoreDir}
 
           old=${restoreDir}/var/lib/nixos
           if [ -f "$old/uid-map" ] && [ -f "$old/gid-map" ]; then
             echo "== remapping file owners"
-            python3 -I ${remapOwners} "$old/uid-map" "$old/gid-map" /var/lib /var/backup
+            if [ -e /mnt/audio/music ]; then
+              python3 -I ${remapOwners} "$old/uid-map" "$old/gid-map" /var/lib /var/backup /mnt/audio/music
+            else
+              python3 -I ${remapOwners} "$old/uid-map" "$old/gid-map" /var/lib /var/backup
+            fi
           else
             echo "kaito-restore: warning: no uid/gid maps in the snapshot, owners not remapped" >&2
           fi

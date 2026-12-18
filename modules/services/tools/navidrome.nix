@@ -18,10 +18,17 @@
 
     users.users.navidrome.extraGroups = [ "media" ];
 
-    systemd.tmpfiles.settings."10-music-root"."/mnt/audio".d = {
-      user = "root";
-      group = "root";
-      mode = "0755";
+    systemd.tmpfiles.settings."10-music-root" = {
+      "/mnt/audio".d = {
+        user = "root";
+        group = "root";
+        mode = "0755";
+      };
+      "/mnt/audio/music".d = {
+        user = "root";
+        group = "media";
+        mode = "0775";
+      };
     };
 
     services.nginx = {
