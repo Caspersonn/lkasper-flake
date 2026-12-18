@@ -72,7 +72,9 @@ in {
 
       # Tools
       acme
+      authelia
       cv-luca
+      hugo-start
       vaultwarden
       #skyblock-minecraft
       home-assistant
