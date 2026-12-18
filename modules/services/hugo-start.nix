@@ -1,4 +1,4 @@
-{ ... }: {
+{ inputs, ... }: {
   flake.modules.nixos.hugo-start = { config, pkgs, lib, ... }:
     let
       repoDir = "/var/lib/hugo-start/repo";
@@ -8,12 +8,13 @@
       buildScript = pkgs.writeShellScript "hugo-start-build" ''
         set -euo pipefail
         export HOME=/home/casper
+        export GIT_SSH_COMMAND="${pkgs.openssh}/bin/ssh -i ${config.age.secrets.hugo-start-deploy-key.path} -o IdentitiesOnly=yes -o StrictHostKeyChecking=accept-new"
 
         if [ -d ${repoDir}/.git ]; then
-          ${pkgs.git}/bin/git -C ${repoDir} remote set-url origin https://github.com/Caspersonn/hugo-caspersonn.git
+          ${pkgs.git}/bin/git -C ${repoDir} remote set-url origin git@github.com:Caspersonn/hugo-caspersonn.git
           ${pkgs.git}/bin/git -C ${repoDir} pull --ff-only
         else
-          ${pkgs.git}/bin/git clone https://github.com/Caspersonn/hugo-caspersonn.git ${repoDir}
+          ${pkgs.git}/bin/git clone git@github.com:Caspersonn/hugo-caspersonn.git ${repoDir}
         fi
 
         ${pkgs.hugo}/bin/hugo \
@@ -24,6 +25,13 @@
       '';
     in
     {
+      age.secrets.hugo-start-deploy-key = {
+        file = "${inputs.secrets}/hugo-start-deploy-key.age";
+        owner = "casper";
+        group = "users";
+        mode = "0400";
+      };
+
       systemd.services.hugo-start-build = {
         description = "Startpagina bouwen vanuit GitHub";
         after = [ "network-online.target" ];
