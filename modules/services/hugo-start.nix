@@ -10,10 +10,11 @@
         export HOME=/home/casper
         export GIT_SSH_COMMAND="${pkgs.openssh}/bin/ssh -i ${config.age.secrets.hugo-start-deploy-key.path} -o IdentitiesOnly=yes -o StrictHostKeyChecking=accept-new"
 
-        if [ -d ${repoDir}/.git ]; then
+        if [ -d ${repoDir}/.git ] && ${pkgs.git}/bin/git -C ${repoDir} rev-parse --verify HEAD >/dev/null 2>&1; then
           ${pkgs.git}/bin/git -C ${repoDir} remote set-url origin git@github.com:Caspersonn/hugo-caspersonn.git
           ${pkgs.git}/bin/git -C ${repoDir} pull --ff-only
         else
+          rm -rf ${repoDir}
           ${pkgs.git}/bin/git clone git@github.com:Caspersonn/hugo-caspersonn.git ${repoDir}
         fi
 
