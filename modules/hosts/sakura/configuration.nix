@@ -96,6 +96,7 @@ in {
       # System
       hardware-udevddcutil
       hardware-udevdisablemouse
+      hardware-disablewakeup
       hardware-wol
     ];
 

@@ -23,6 +23,22 @@
       name = "antonia";
     };
 
+    services.hypridle = {
+      enable = true;
+      settings = {
+        general = {
+          before_sleep_cmd = "/run/current-system/sw/bin/rice-shell action lock";
+          after_sleep_cmd = "hyprctl dispatch dpms on";
+        };
+        listener = [
+          {
+            timeout = 300;
+            on-timeout = "systemctl suspend";
+          }
+        ];
+      };
+    };
+
     # Personal Firefox profile
     programs.firefox.profiles.personal = {
       id = 0;
