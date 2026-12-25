@@ -7,6 +7,7 @@ in {
     sakura = self.lib.makeNixos {
       inherit hostname;
       system = "x86_64-linux";
+      channel = inputs.quickintosh.inputs.nixpkgs;
     };
   };
 
