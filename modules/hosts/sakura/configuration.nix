@@ -79,7 +79,6 @@ in {
       spotify
 
       # Programs - System
-      hardware-utils
       disk-utils
       fonts
 
