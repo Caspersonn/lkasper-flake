@@ -70,6 +70,7 @@
     soltty.url = "github:torreirow/soltty";
     opencode-v2.url = "github:anomalyco/opencode";
     linny-mcp.url = "github:linden-project/linny-mcp-server";
+    quickintosh.url = "github:Quickintosh/quickintosh/7781d7b2e4ec0db86a21bc31ad28c84c627130b5";
   };
 
   outputs = inputs@{ flake-parts, ... }:

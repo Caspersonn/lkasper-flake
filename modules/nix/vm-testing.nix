@@ -155,10 +155,11 @@ in
             };
           vm = evaluated.config.virtualisation.vmVariant;
           graphical = vm.virtualisation.graphics;
+          gl = lib.any (opt: lib.hasInfix "virtio-vga-gl" opt) vm.virtualisation.qemu.options;
           headlessOpts =
             if !graphical then ""
             # virtio-vga-gl needs a GL context even without a window.
-            else if vm.programs.hyprland.enable then "-nographic -display egl-headless"
+            else if gl then "-nographic -display egl-headless"
             else "-nographic";
         in
         pkgs.writeShellApplication {

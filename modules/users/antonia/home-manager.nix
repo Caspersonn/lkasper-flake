@@ -15,9 +15,6 @@
       shared-neovim
       shared-tmux
       shared-zoxide
-
-      # Personal Modules
-      antonia-gnome
     ]);
 
     # Git identity

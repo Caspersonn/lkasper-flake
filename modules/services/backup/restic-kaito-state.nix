@@ -18,6 +18,7 @@ in
       hasPostgres = config.services.postgresql.enable;
       hasVaultwarden = config.services.vaultwarden.enable;
       hasSolidtime = config.virtualisation.oci-containers.containers ? solidtime-db;
+      hasAioStreams = config.virtualisation.oci-containers.containers ? aiostreams;
 
       systemctl = "${config.systemd.package}/bin/systemctl";
       docker = "${config.virtualisation.docker.package}/bin/docker";
@@ -27,6 +28,9 @@ in
       prepare = ''
         #!${pkgs.runtimeShell}
         set -euo pipefail
+      ''
+      + lib.optionalString hasAioStreams ''
+        ${systemctl} stop docker-aiostreams.service
       ''
       + lib.optionalString hasPostgres ''
         ${systemctl} start postgresqlBackup.service
@@ -79,11 +83,12 @@ in
             backup.server.dataDir
             "/var/lib/restic"
 
-            # Docker storage is rebuildable, except the Solidtime file volume.
+            # Docker storage is rebuildable, except the Solidtime and AIOStreams data volumes.
             "/var/lib/docker/*"
             "!/var/lib/docker/volumes"
             "/var/lib/docker/volumes/*"
             "!/var/lib/docker/volumes/solidtime-storage"
+            "!/var/lib/docker/volumes/aiostreams-data"
 
             # Live databases, dumped to ${dumpDir} instead.
             "/var/lib/postgresql"
@@ -108,6 +113,8 @@ in
             Persistent = true;
             RandomizedDelaySec = "15m";
           };
+        } // lib.optionalAttrs hasAioStreams {
+          backupCleanupCommand = "${systemctl} start docker-aiostreams.service";
         };
 
         # Lives here rather than in backup-restic-server: it must exist exactly

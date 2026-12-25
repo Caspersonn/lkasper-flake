@@ -115,6 +115,11 @@ in {
     custom.wireguard.privateKeySecret = "wireguard-gaming-casper";
     custom.wireguard.secretFile = "${inputs.secrets}/wireguard-private-gaming-casper.age";
 
+    lkasper.tvCasperCec = {
+      enable = true;
+      device = "/dev/cec0";
+    };
+
     #networking.firewall.allowedUDPPorts = [ 27015 27016];
 
     # State version

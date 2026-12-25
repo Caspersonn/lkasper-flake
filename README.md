@@ -14,8 +14,9 @@ nix run .#vm-kaito -- --help
 ```
 
 There is one app per host: `vm-sakura`, `vm-kaito`, `vm-neko`,
-`vm-technative-casper`, `vm-gaming-casper`, `vm-personal-casper` and
-`vm-server-casper`. `nix flake show` lists them.
+`vm-technative-casper`, `vm-gaming-casper`, `vm-personal-casper`,
+`vm-server-casper`. `nix flake show`
+lists them.
 
 ### Options
 
@@ -34,7 +35,7 @@ To run two VMs at the same time, give one of them another SSH port, for example
 ### Getting in
 
 - The console logs in as `casper` automatically. Desktop hosts log straight
-  into GNOME (sakura) or Hyprland (the `*-casper` laptops and desktops).
+  into GNOME (sakura), Hyprland (the `*-casper` laptops and desktops).
 - `sudo` needs no password inside the VM.
 - SSH uses your normal key:
   `ssh -p 2222 -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null casper@127.0.0.1`
@@ -58,9 +59,10 @@ nix-collect-garbage
 
 ### Resources
 
-VMs get 4 GB RAM, 4 cores and a 20 GB disk; kaito gets 8 GB. Run one heavy VM
-at a time on a laptop. Server hosts (kaito, neko, server-casper) have no window;
-desktop hosts open one unless you pass `--headless`.
+VMs get 4 GB RAM, 4 cores and a 20 GB disk; kaito gets 8 GB and `tv-casper`
+gets 8 GB RAM, 4 cores and a 32 GB disk with VirtIO-VGA-GL. Run one heavy VM
+at a time on a laptop. Server hosts (kaito, neko, server-casper) are headless. 
+Desktop hosts open a window unless you pass `--headless`.
 
 ### What is isolated
 
@@ -89,3 +91,149 @@ desktop hosts open one unless you pass `--headless`.
 - server-casper is aarch64; on an x86_64 workstation it runs emulated and slow.
 - The VM can still reach other LAN addresses through NAT, so don't add
   integrations that control real devices while testing.
+
+## TV media centre (`tv-casper`)
+
+`tv-casper` boots straight into a fullscreen Flex Launcher with AIOStreams Desktop
+and YouTube (VacuumTube) in a minimal X11/Openbox session. It runs as a QEMU VM:
+for real use it is hosted on `gaming-casper` by `tv-casper-vm-host` (service
+`tv-casper-vm`, disk `/mnt/Second Drive/tv-casper-vm/tv-casper.qcow2`), deployed
+by rebuilding `gaming-casper`. The dev VM keeps its disk at
+`~/.local/state/lkasper-vms/tv-casper.qcow2` and is separate from the hosted
+disk. The physical `tv-casper` toplevel refuses to evaluate unless explicitly
+marked for VM use; its media modules are shared with the future aarch64 host
+`tv-casper-pi` (cross-evaluation only; hardware configuration is still open).
+
+Launch the dev VM from a terminal inside the graphical session so QEMU can
+reach PipeWire. If you start it from a stripped environment, export
+`XDG_RUNTIME_DIR=/run/user/$(id -u)` and
+`PULSE_SERVER=unix:/run/user/$(id -u)/pulse/native`; otherwise QEMU fails with
+`Failed to connect to PipeWire instance: Host is down`. `--headless` uses an
+EGL headless display because VirtIO-VGA-GL needs a GL context.
+
+### Controls
+
+- Arrow keys move between the AIOStreams and YouTube tiles; Enter launches the
+  selected tile. The menu is horizontal, so use Left/Right to switch tiles.
+- AIOStreams Desktop uses the bundled mpv player and GTK4/WebKitGTK UI. Arrow
+  keys and Enter navigate the app; Back/Escape stays inside the app.
+- `XF86HomePage` (the keyboard Home key) is the global return-to-launcher
+  binding handled by Openbox; it terminates the foreground app group and
+  focuses Flex Launcher from either app.
+- Back/Escape is left to the foreground app and does not return to the launcher.
+- Exiting or killing an app returns to the launcher; if the launcher itself
+  crashes, `tv-media-session` restarts it.
+- Both apps run fullscreen without window decorations. Guest idle blanking is
+  disabled (`xset s off -dpms`) without changing the host's sleep policy.
+- On `gaming-casper`, Hyprland inhibits the host idle lock/blanking while the
+  `QEMU (tv-casper)` window is fullscreen and visible, so the TV session does
+  not lock after five minutes; normal host idle behavior resumes when the QEMU
+  window leaves fullscreen or is hidden.
+
+- In AIOStreams text fields (server address, search, login), an on-screen TV
+  keyboard pops up automatically. Use arrows to move, Enter to select, Shift/123
+  for capitals and symbols, Space/Backspace/Clear to edit, and Escape or Close
+  to dismiss it. The Enter key submits the field/page. Physical keyboards still
+  type directly into the focused field.
+- While the keyboard is open it captures arrow/Enter/Escape input so the page
+  does not also react; closing it returns keyboard control to the page. The
+  keyboard is injected into the app's standalone web assets through `--web-dir`,
+  since GTK4/WebKitGTK has no extension mechanism.
+
+### First-time login and state
+
+- AIOStreams uses the official AIOStreams Desktop AppImage (`0.32.1`, pinned
+  URL/hash for x86-64 and aarch64, wrapped via `appimageTools.wrapType2`).
+  On first launch use the "Add a server" screen and enter the AIOStreams
+  instance address (`https://aiostreams.inspiravita.com`) with the TV keyboard,
+  then sign in with the existing account. The app's onboarding/address and
+  sign-in session live in `~/.local/share/AIOStreams Desktop` and its mpv
+  overrides in `~/.config/AIOStreams Desktop/mpv`; they persist on the VM disk
+  across clean restarts. No credentials or private URLs are stored in Git,
+  Nix, launcher config or command lines. The admin/configuration dashboard is
+  not used for playback.
+- AIOStreams Desktop plays with its bundled libmpv, so HEVC, AV1, E-AC3/Dolby
+  and DTS streams are decoded by mpv instead of relying on browser WebGPU or
+  HEVC/EAC3 browser codecs. The app's update checker is off in the wrapped
+  package; updates are applied by updating the pinned AppImage version/hash in
+  `modules/programs/media/aiostreams.nix`.
+- YouTube uses VacuumTube from the locked Nixpkgs set with `--fullscreen
+  --no-window-decorations`; sign-in is optional and state lives in
+  `~/.config/VacuumTube`. `youtube.com` in a browser is the fallback if the
+  unofficial client breaks; its compatibility is not guaranteed.
+- CEC remote support is provided by the host-side `tv-casper-cec` bridge described below; no CEC device is required for boot.
+
+### HDMI-CEC remote (`gaming-casper`)
+
+The Samsung remote is handled on the host by the `tv-casper-cec` systemd
+service and forwarded only into the hosted `tv-casper-vm` through its QEMU
+monitor socket. The RX 6900 XT has no native HDMI-CEC; use an active DP-to-HDMI
+CEC adapter on a free DisplayPort output (UGREEN DP134 85564 with Chrontel
+CH7218 is known to expose `/dev/cec0` through amdgpu CEC-over-AUX), connect its
+HDMI output to the M7, and enable Anynet+/HDMI-CEC on the M7. The service is
+enabled on `gaming-casper` with `device = "/dev/cec0"` and waits quietly if the
+device or VM monitor socket is absent, so boot and keyboard controls are never
+blocked.
+
+- Mapped keys: arrows; Select/Enter -> Return; Back/Clear -> Escape (hold Back/Clear for at least 0.6 seconds to return to the launcher);
+  Home/Root/Contents/MediaTop/Internet -> `ac_home` (the guest Openbox
+  return-to-launcher binding); Play/Pause -> play/pause; Stop -> stop;
+  Rewind/Skip back -> previous track; Fast-forward/Skip forward -> next track;
+  Volume up/down/mute and Page up/down.
+- Power, standby and TV input switching are intentionally not mapped.
+- The bridge targets only the hosted VM's monitor socket. The dev VM
+  (`nix run .#vm-tv-casper`) continues to use the keyboard.
+- The bridge configures the adapter as a playback device with RC source menu
+  features, then runs `cec-follower` so the TV receives replies to its CEC
+  queries (including power-status polling) and button events. Standby
+  broadcasts are ignored so the media VM stays active.
+- Check the adapter and service with `ls -l /dev/cec*`, `cec-ctl -A` (from
+  `v4l-utils`), `systemctl status tv-casper-cec` and `journalctl -u
+  tv-casper-cec -f`. Restart the bridge after changing adapters with
+  `sudo systemctl restart tv-casper-cec`.
+- `/dev/cec0` is present on `gaming-casper` with the adapter connected. Real
+  CEC remote directional/select/back presses reach the bridge, and holding
+  Back/Clear returns from AIOStreams to the launcher. Check
+  `journalctl -u tv-casper-cec -f` for `CEC: sendkey` and received follower
+  messages. The configure/follower flow and forwarding were also tested with
+  fake CEC tools and a fake monitor socket.
+
+### Troubleshooting
+
+- Blank VM/window: check `systemctl status display-manager`, `journalctl -b -u
+  display-manager`, and inside the guest `DISPLAY=:0
+  XAUTHORITY=/run/user/1000/lyxauth xrandr`; confirm one `virtio-vga-gl` device
+  and `/dev/kvm` rather than TCG.
+- PipeWire error launching the dev VM: run from the graphical session or set
+  `XDG_RUNTIME_DIR`/`PULSE_SERVER` as above.
+- AIOStreams cannot connect: confirm the server address entered in AIOStreams
+  Desktop (`https://aiostreams.inspiravita.com`) and from inside the guest run
+  `curl -I https://aiostreams.inspiravita.com/` to check DNS/TLS. Do not weaken
+  the workstation gateway block; the VM route is ordinary NAT. Desktop app logs
+  are under `~/.local/share/AIOStreams Desktop/logs`.
+- Launcher/app recovery: let `tv-media-session` restart the launcher, or reboot
+  the VM with `sudo poweroff`/the QEMU monitor; the hosted `tv-casper-vm`
+  service stops with a clean ACPI shutdown.
+- Guest audio: the host must use the Samsung HDMI sink (`wpctl set-profile 50 1` selects `output:hdmi-stereo`; `wpctl set-default` the SAMSUNG sink if needed). The guest VM uses playback-only `hda-output` and `tv-media-session` unmutes the default guest sink and sets volume 0.8 at login.
+- AIOStreams audio/player: AIOStreams Desktop uses its bundled libmpv (visible
+  in `~/.local/share/AIOStreams Desktop/logs`); it does not use Chromium or the
+  old WebGPU/browser engine setting. If audio is silent, check `wpctl status`
+  on both host and guest, `journalctl -u tv-casper-vm`, and the mpv/player logs
+  under `~/.local/share/AIOStreams Desktop/logs`. The guest must stay on
+  playback-only `hda-output` and the host on the SAMSUNG HDMI sink.
+- Graphics diagnostics inside the guest: `glxinfo -B` and `eglinfo -B` with
+  `DISPLAY=:0 XAUTHORITY=/run/user/1000/lyxauth` report the VirtIO virgl
+  renderer. 3D acceleration does not imply VA-API hardware video decoding.
+
+### Backup, restore and destructive reset
+
+- The hosted disk is `/mnt/Second Drive/tv-casper-vm/tv-casper.qcow2`; the dev
+  disk is `~/.local/state/lkasper-vms/tv-casper.qcow2` (`$XDG_STATE_HOME` is
+  respected). Never commit the QCOW2 disk or app state.
+- Back up with the VM stopped (`cp --reflink=auto` or `qemu-img convert`), and
+  restore by stopping the VM and replacing the disk file; app data may not be
+  backwards compatible across revisions.
+- `nix run .#vm-tv-casper -- --reset` is destructive: it deletes the dev disk
+  image before booting fresh, removing browser sessions, logins and settings.
+  Hosted rollback means rebuilding `gaming-casper` from the prior known-good Git
+  revision while keeping the same hosted disk.

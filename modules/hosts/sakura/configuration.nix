@@ -60,7 +60,7 @@ in {
       casper
 
       # Desktop Environment
-      gnome
+      quickintosh
 
       # Programs - CLI Tools
       cli-tools
