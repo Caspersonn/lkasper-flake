@@ -3972,17 +3972,17 @@
         "rosa-src": "rosa-src"
       },
       "locked": {
-        "lastModified": 1798208145,
-        "narHash": "sha256-m6hB69FkOVuhDb1IlBuDClpvoS9SqyL//O+iGsskdkw=",
+        "lastModified": 1798379718,
+        "narHash": "sha256-0G5CIpXIFJLcjgMdW/xwJA0uMmnfnD0sDoWLfjPbhT8=",
         "owner": "Quickintosh",
         "repo": "quickintosh",
-        "rev": "7781d7b2e4ec0db86a21bc31ad28c84c627130b5",
+        "rev": "38ddaf478728cf3669aca791618bb8a8dd13a676",
         "type": "github"
       },
       "original": {
         "owner": "Quickintosh",
         "repo": "quickintosh",
-        "rev": "7781d7b2e4ec0db86a21bc31ad28c84c627130b5",
+        "rev": "38ddaf478728cf3669aca791618bb8a8dd13a676",
         "type": "github"
       }
     },
