@@ -1127,11 +1127,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1793576659,
-        "narHash": "sha256-V1h85lUaJBQoHFrB2vpXZOE0Ju1MYSnIpsehoVZYlDo=",
+        "lastModified": 1796169493,
+        "narHash": "sha256-Ljl9I/IJyDOIfWQtXod8f81JnDgc4HoveQrobekrtX4=",
         "owner": "hercules-ci",
         "repo": "flake-parts",
-        "rev": "ea2630b7470978622c7689a1ff75d2b389175399",
+        "rev": "63bf28d1422cb81de4e64a29cb4c7b92ca5d97fc",
         "type": "github"
       },
       "original": {
@@ -2436,6 +2436,7 @@
         ],
         "hyprland": "hyprland",
         "import-tree": "import-tree_2",
+        "matugen-themes": "matugen-themes",
         "nix-colors": "nix-colors",
         "nixpkgs": [
           "nixpkgs"
@@ -2444,11 +2445,11 @@
         "walker": "walker"
       },
       "locked": {
-        "lastModified": 1796820420,
-        "narHash": "sha256-xGju+HVwhHDXe6cGbZBuCVGs2AmYs2fKjZ7wdTdonjk=",
+        "lastModified": 1798567808,
+        "narHash": "sha256-mrzoBel9u4A7J3JkYQMH9bt0cI/E7y6z3qk2c5m1vfI=",
         "owner": "caspersonn",
         "repo": "lkasper-hyprland",
-        "rev": "649c23c5d8ab60881eda51e3c86b478446d51a9b",
+        "rev": "fc2bdddcec8ff92fa117a42b2ef000e5fb65bc4a",
         "type": "github"
       },
       "original": {
@@ -2477,6 +2478,22 @@
         "owner": "soramanew",
         "repo": "m3shapes",
         "rev": "32ad9ce328bb77ed349b40a3be10ee9ea610b8ab",
+        "type": "github"
+      }
+    },
+    "matugen-themes": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1793551880,
+        "narHash": "sha256-gknya2uOq1YaHNWhLGQ8rwpQ+OF8ia/UXFufOfIF5bI=",
+        "owner": "InioX",
+        "repo": "matugen-themes",
+        "rev": "81dbb64821cd1716371a7590bfab245c0af0d19a",
+        "type": "github"
+      },
+      "original": {
+        "owner": "InioX",
+        "repo": "matugen-themes",
         "type": "github"
       }
     },
@@ -3078,11 +3095,11 @@
     },
     "nixpkgs_20": {
       "locked": {
-        "lastModified": 1796541329,
-        "narHash": "sha256-MUOpxIfAgUwK21CCfOOVW5fUuVQZp0NF0aIqd5iCPYA=",
+        "lastModified": 1798465808,
+        "narHash": "sha256-5MIUMnEVzI7fB5zVYtp7fVQCyDzDlwexov826oEZs/E=",
         "owner": "nixos",
         "repo": "nixpkgs",
-        "rev": "f13cc2263db2091fb4650f8029eb334455cbde33",
+        "rev": "c4761e97a7a1219b83355ea42658cecc5f6d9b40",
         "type": "github"
       },
       "original": {
@@ -3094,11 +3111,11 @@
     },
     "nixpkgs_21": {
       "locked": {
-        "lastModified": 1796020869,
-        "narHash": "sha256-jUnXp3BS27F5TjsJ9xoY1wd+FWLFX8XU2AI+4c2gSBo=",
+        "lastModified": 1798263493,
+        "narHash": "sha256-Xzd94Vb2UCVgPn2bCJ3LAsga+oRiIb8/d8sUdNqcZNY=",
         "owner": "NixOS",
         "repo": "nixpkgs",
-        "rev": "7687e73ff4391c39d61e37f5628756e47bfb0cdf",
+        "rev": "dc6ea0273c338051f4e9a3cbfc6f6525e1a04aa0",
         "type": "github"
       },
       "original": {
@@ -3602,17 +3619,14 @@
         "nixvim": "nixvim_2"
       },
       "locked": {
-        "lastModified": 1796820446,
-        "narHash": "sha256-nrW4c9MR5WHAtGR0F+7j2I1MpTPM2xUi7fDpyqQdR14=",
-        "owner": "caspersonn",
-        "repo": "nixvim",
-        "rev": "1472f6be5d3cc3c7cc0b60718e99e178a895f2b2",
-        "type": "github"
+        "lastModified": 1798568554,
+        "narHash": "sha256-5fX44fFfB0i9qORZe5DdJhDhJsJzdJffbDps+WvsBk8=",
+        "path": "/home/casper/git/gh.caspersonn/nixvim",
+        "type": "path"
       },
       "original": {
-        "owner": "caspersonn",
-        "repo": "nixvim",
-        "type": "github"
+        "path": "/home/casper/git/gh.caspersonn/nixvim",
+        "type": "path"
       }
     },
     "nixvim_2": {
@@ -3622,11 +3636,11 @@
         "systems": "systems_6"
       },
       "locked": {
-        "lastModified": 1796767873,
-        "narHash": "sha256-x3cu6AZKei3BG8NfQTQ0jX06tDyxgHGB1hl9WzNx1ug=",
+        "lastModified": 1798411983,
+        "narHash": "sha256-qMXFxywZDhAMCWvAUlWzzFW3aIQMqjiinYSHq26nPuE=",
         "owner": "nix-community",
         "repo": "nixvim",
-        "rev": "7a670a66c735f4d27b61975625582d535ae85644",
+        "rev": "12e8f8b1de16e641ba308d9f8988bb36e30c6451",
         "type": "github"
       },
       "original": {
