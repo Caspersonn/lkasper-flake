@@ -1,8 +1,10 @@
 { inputs, self, ... }:
 
-let hostname = "personal-casper";
+let
+  hostname = "personal-casper";
 
-in {
+in
+{
   flake.nixosConfigurations = {
     personal-casper = self.lib.makeNixos {
       inherit hostname;
@@ -29,117 +31,130 @@ in {
     client = true;
   };
 
-  flake.modules.nixos.personal-casper = { config, pkgs, lib, ... }: {
-    imports = with inputs.self.modules.nixos; [
-      inputs.spicetify-nix.nixosModules.default
+  flake.modules.nixos.personal-casper =
+    {
+      config,
+      pkgs,
+      lib,
+      ...
+    }:
+    {
+      imports = with inputs.self.modules.nixos; [
+        inputs.spicetify-nix.nixosModules.default
 
-      inputs.lkasper-hyprland.nixosModules.lkh-system
-      inputs.lkasper-hyprland.nixosModules.lkh-hyprland
-      # System Configuration
-      system-default
-      locale
-      boot
-      performance
-      networking
-      graphics
-      audio
-      bluetooth
-      xserver
-      openssh
-      nixpkgs
-      age
+        inputs.lkasper-hyprland.nixosModules.lkh-system
+        inputs.lkasper-hyprland.nixosModules.lkh-hyprland
+        # System Configuration
+        system-default
+        locale
+        boot
+        performance
+        networking
+        graphics
+        audio
+        bluetooth
+        xserver
+        openssh
+        nixpkgs
+        age
 
-      # Home manager
-      hm-nixos
-      hm-users
-      casper
+        # Home manager
+        hm-nixos
+        hm-users
+        casper
 
-      # Desktop Environment
-      hyprland
+        # Desktop Environment
+        hyprland
 
-      # Programs - CLI Tools
-      cli-tools
+        # Programs - CLI Tools
+        cli-tools
 
-      # Programs - Gaming
-      gaming
-      steam
+        # Programs - Gaming
+        gaming
+        steam
 
-      # Programs - dev
-      dev-git
-      dev-lsp
-      dev-languages
+        # Programs - dev
+        dev-git
+        dev-lsp
+        dev-languages
 
-      # Programs - GUI Apps
-      gui-apps
+        # Programs - GUI Apps
+        gui-apps
 
-      # Programs - Work
-      technative
+        # Programs - Work
+        technative
 
-      # Programs - System
-      hardware-utils
-      disk-utils
-      fonts
+        # Programs - System
+        hardware-utils
+        disk-utils
+        fonts
 
-      # Services
-      resolved
-      tailscale
-      networking-nebula
-      networking-nebula-arcana
-      backup-restic-home
-      mysql
-      flatpak
-      postgres
-      wireguard
+        # Services
+        resolved
+        tailscale
+        networking-nebula
+        networking-nebula-arcana
+        backup-restic-home
+        mysql
+        flatpak
+        postgres
+        wireguard
+        lkasper-flake-sync
 
-      # System
-      secrets
-      hardware-udevddcutil
-      hardware-printing
-      twobluetooth
-      hardware-wol
-      hardware-fwupd
-    ];
+        # System
+        secrets
+        hardware-udevddcutil
+        hardware-printing
+        twobluetooth
+        hardware-wol
+        hardware-fwupd
+      ];
 
-    # State version
-    system.stateVersion = "25.11";
+      # State version
+      system.stateVersion = "25.11";
 
-    # Host-specific configuration
-    networking.hostName = "personal-casper";
+      # Host-specific configuration
+      networking.hostName = "personal-casper";
 
-    # LUKS encryption (host-specific)
-    boot.initrd.luks.devices."luks-a295b140-6310-4699-9853-1ad5af5747f0".device =
-      "/dev/disk/by-uuid/a295b140-6310-4699-9853-1ad5af5747f0";
+      # LUKS encryption (host-specific)
+      boot.initrd.luks.devices."luks-a295b140-6310-4699-9853-1ad5af5747f0".device =
+        "/dev/disk/by-uuid/a295b140-6310-4699-9853-1ad5af5747f0";
 
-    # WireGuard
-    custom.wireguard.address = "10.100.0.2/24";
-    custom.wireguard.privateKeySecret = "wireguard";
-    custom.wireguard.secretFile = "${inputs.secrets}/wireguard-private.age";
+      # WireGuard
+      custom.wireguard.address = "10.100.0.2/24";
+      custom.wireguard.privateKeySecret = "wireguard";
+      custom.wireguard.secretFile = "${inputs.secrets}/wireguard-private.age";
 
-    # i2c for DDC/CI (host-specific)
-    hardware.i2c.enable = true;
+      # i2c for DDC/CI (host-specific)
+      hardware.i2c.enable = true;
 
-    # Thunderbolt (host-specific)
-    services.hardware.bolt.enable = true;
+      # Thunderbolt (host-specific)
+      services.hardware.bolt.enable = true;
 
-    # Epson printer drivers (host-specific)
-    services.printing.drivers = with pkgs; [ epson-escpr2 epson-escpr ];
+      # Epson printer drivers (host-specific)
+      services.printing.drivers = with pkgs; [
+        epson-escpr2
+        epson-escpr
+      ];
 
-    services.udisks2.enable = true;
-    security.polkit.enable = true;
+      services.udisks2.enable = true;
+      security.polkit.enable = true;
 
-    hardware.firmware = [
-      (pkgs.runCommandLocal "yellow-carp-dmcub-firmware" {
-        src = pkgs.fetchurl {
-          name = "yellow_carp_dmcub.bin";
-          # tag 20260519 == f7c95a2f945e7ca5fd8f55c3ff3fe662bac24f65
-          url =
-            "https://git.kernel.org/pub/scm/linux/kernel/git/firmware/linux-firmware.git/plain/amdgpu/yellow_carp_dmcub.bin?id=f7c95a2f945e7ca5fd8f55c3ff3fe662bac24f65";
-          hash = "sha256-smgZgXSAbKVR9kKjVFZyo+0oFFozhaoC2lDEIyDb6c8=";
-        };
-        meta.priority = 0;
-      } ''
-        install -Dm444 "$src" "$out/lib/firmware/amdgpu/yellow_carp_dmcub.bin"
-      '')
-    ];
-  };
+      hardware.firmware = [
+        (pkgs.runCommandLocal "yellow-carp-dmcub-firmware"
+          {
+            src = pkgs.fetchurl {
+              name = "yellow_carp_dmcub.bin";
+              # tag 20260519 == f7c95a2f945e7ca5fd8f55c3ff3fe662bac24f65
+              url = "https://git.kernel.org/pub/scm/linux/kernel/git/firmware/linux-firmware.git/plain/amdgpu/yellow_carp_dmcub.bin?id=f7c95a2f945e7ca5fd8f55c3ff3fe662bac24f65";
+              hash = "sha256-smgZgXSAbKVR9kKjVFZyo+0oFFozhaoC2lDEIyDb6c8=";
+            };
+            meta.priority = 0;
+          }
+          ''
+            install -Dm444 "$src" "$out/lib/firmware/amdgpu/yellow_carp_dmcub.bin"
+          ''
+        )
+      ];
+    };
 }

@@ -1,5 +1,10 @@
 { inputs, ... }: {
-  flake.modules.nixos.gaming = { pkgs, ... }: {
+  flake.modules.nixos.gaming = { pkgs, ... }:
+  let
+    prismlauncher-vr = pkgs.prismlauncher.override {
+      additionalLibs = [ pkgs.openxr-loader ];
+    };
+  in {
     environment.systemPackages = with pkgs; [
       beammp-launcher
       gamescope
@@ -18,12 +23,11 @@
       lutris
       mangohud
       mesa
-      prismlauncher
+      prismlauncher-vr
       steamcmd
       ns-usbloader
       protonplus
       ps3iso-utils
-      prismlauncher
       radeontop
       ryubing
       oversteer
