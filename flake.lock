@@ -3619,14 +3619,17 @@
         "nixvim": "nixvim_2"
       },
       "locked": {
-        "lastModified": 1798568554,
-        "narHash": "sha256-5fX44fFfB0i9qORZe5DdJhDhJsJzdJffbDps+WvsBk8=",
-        "path": "/home/casper/git/gh.caspersonn/nixvim",
-        "type": "path"
+        "lastModified": 1798660248,
+        "narHash": "sha256-mqXWS9ZfA0ntbuZTcTLGA6nqjLefVIY3PVFjnqKNeco=",
+        "owner": "caspersonn",
+        "repo": "nixvim",
+        "rev": "a7c2785f2d55ec942986963a4a57f5701e55b158",
+        "type": "github"
       },
       "original": {
-        "path": "/home/casper/git/gh.caspersonn/nixvim",
-        "type": "path"
+        "owner": "caspersonn",
+        "repo": "nixvim",
+        "type": "github"
       }
     },
     "nixvim_2": {
