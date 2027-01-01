@@ -1,6 +1,10 @@
 { ... }: {
   flake.modules.homeManager.shared-hip = { inputs, pkgs, ... }:
     let
+      hipPatched = inputs.hip.packages."${pkgs.system}".default.overrideAttrs (old: {
+        patches = (old.patches or [ ]) ++ [ ./hip-filter-search.patch ];
+      });
+
       hip-tmux-switch = pkgs.writeShellScriptBin "hip-tmux-switch" ''
         session="$1"; repo="$2"; target="$3"
 
@@ -105,7 +109,7 @@
       };
     in {
       home.packages = [
-        inputs.hip.packages."${pkgs.system}".default
+        hipPatched
         hip-tmux-switch
         hipTui
       ];

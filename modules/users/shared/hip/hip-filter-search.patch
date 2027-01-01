@@ -1,0 +1,598 @@
+diff --git a/internal/provider/codeberg.go b/internal/provider/codeberg.go
+index 7d76692..2ef00e2 100644
+--- a/internal/provider/codeberg.go
++++ b/internal/provider/codeberg.go
+@@ -147,6 +147,52 @@ func (c *Codeberg) FetchOwner(ctx context.Context, emit fetch.Emit, owner string
+ 	return FilterRepos(&c.cfg, repos), nil
+ }
+ 
++func (c *Codeberg) SearchRepos(ctx context.Context, query string, limit int) ([]Repo, error) {
++	if strings.TrimSpace(query) == "" {
++		return nil, nil
++	}
++	if limit <= 0 {
++		limit = 50
++	}
++	params := url.Values{}
++	params.Set("q", query)
++	params.Set("limit", strconv.Itoa(limit))
++	path := "/api/v1/repos/search?" + params.Encode()
++	body, status, err := c.get(ctx, path)
++	if err != nil {
++		return nil, err
++	}
++	if status != http.StatusOK {
++		return nil, fmt.Errorf("codeberg: %s: %s: %s", path, http.StatusText(status), strings.TrimSpace(string(body)))
++	}
++	var payload struct {
++		Data []giteaRepo `json:"data"`
++	}
++	if err := json.Unmarshal(body, &payload); err != nil {
++		return nil, fmt.Errorf("codeberg: decoding search response: %w", err)
++	}
++	repos := make([]Repo, 0, len(payload.Data))
++	for _, r := range payload.Data {
++		repos = append(repos, Repo{
++			Owner:         r.Owner.Login,
++			Name:          r.Name,
++			Description:   r.Description,
++			SSHURL:        r.SSHURL,
++			HTTPSURL:      r.CloneURL,
++			WebURL:        r.HTMLURL,
++			DefaultBranch: r.DefaultBranch,
++			Archived:      r.Archived,
++			Fork:          r.Fork,
++			Visibility:    visibilityFromPrivate(r.Private),
++			UpdatedAt:     r.UpdatedAt,
++		})
++	}
++	if len(repos) > limit {
++		repos = repos[:limit]
++	}
++	return FilterRepos(&c.cfg, repos), nil
++}
++
+ // codebergTotalPages computes the total page count from the X-Total-Count header
+ // value and the per-page limit. It returns 0 when the header is absent or
+ // unparseable, signaling the sequential fallback.
+diff --git a/internal/provider/github.go b/internal/provider/github.go
+index 01a46bc..0396112 100644
+--- a/internal/provider/github.go
++++ b/internal/provider/github.go
+@@ -151,6 +151,67 @@ func (g *GitHub) FetchOwner(ctx context.Context, emit fetch.Emit, owner string)
+ 	return FilterRepos(&g.cfg, repos), nil
+ }
+ 
++func (g *GitHub) SearchRepos(ctx context.Context, query string, limit int) ([]Repo, error) {
++	if strings.TrimSpace(query) == "" {
++		return nil, nil
++	}
++	if limit <= 0 {
++		limit = 50
++	}
++	token, err := ResolveToken(&g.cfg, g.getter, g.env)
++	if err != nil {
++		return nil, err
++	}
++	params := url.Values{}
++	params.Set("q", query)
++	params.Set("per_page", strconv.Itoa(limit))
++	u := g.base + "/search/repositories?" + params.Encode()
++	req, err := http.NewRequestWithContext(ctx, http.MethodGet, u, nil)
++	if err != nil {
++		return nil, err
++	}
++	req.Header.Set("Authorization", "Bearer "+token)
++	req.Header.Set("Accept", "application/vnd.github+json")
++	req.Header.Set("X-GitHub-Api-Version", "2022-11-28")
++	resp, err := g.client.Do(req)
++	if err != nil {
++		return nil, err
++	}
++	body, err := readAllAndClose(resp)
++	if err != nil {
++		return nil, err
++	}
++	if resp.StatusCode != http.StatusOK {
++		return nil, fmt.Errorf("github: /search/repositories: %s: %s", resp.Status, strings.TrimSpace(string(body)))
++	}
++	var result struct {
++		Items []ghRepo `json:"items"`
++	}
++	if err := json.Unmarshal(body, &result); err != nil {
++		return nil, fmt.Errorf("github: decoding search response: %w", err)
++	}
++	repos := make([]Repo, 0, len(result.Items))
++	for _, r := range result.Items {
++		repos = append(repos, Repo{
++			Owner:         r.Owner.Login,
++			Name:          r.Name,
++			Description:   r.Description,
++			SSHURL:        r.SSHURL,
++			HTTPSURL:      r.CloneURL,
++			WebURL:        r.HTMLURL,
++			DefaultBranch: r.DefaultBranch,
++			Archived:      r.Archived,
++			Fork:          r.Fork,
++			Visibility:    visibilityFromPrivate(r.Private),
++			UpdatedAt:     r.UpdatedAt,
++		})
++	}
++	if len(repos) > limit {
++		repos = repos[:limit]
++	}
++	return FilterRepos(&g.cfg, repos), nil
++}
++
+ // ListOwners discovers the authenticated user's organizations via /user/orgs,
+ // following Link-header pagination. It returns the org login names.
+ func (g *GitHub) ListOwners(ctx context.Context) ([]string, error) {
+diff --git a/internal/provider/gitlab.go b/internal/provider/gitlab.go
+index 09675f3..9284084 100644
+--- a/internal/provider/gitlab.go
++++ b/internal/provider/gitlab.go
+@@ -161,6 +161,55 @@ func (g *GitLab) FetchOwner(ctx context.Context, emit fetch.Emit, owner string)
+ 	return FilterRepos(&g.cfg, repos), nil
+ }
+ 
++func (g *GitLab) SearchRepos(ctx context.Context, query string, limit int) ([]Repo, error) {
++	if strings.TrimSpace(query) == "" {
++		return nil, nil
++	}
++	if limit <= 0 {
++		limit = 50
++	}
++	params := url.Values{}
++	params.Set("search", query)
++	params.Set("simple", "true")
++	params.Set("per_page", strconv.Itoa(limit))
++	path := "/projects?" + params.Encode()
++	body, status, err := g.get(ctx, path)
++	if err != nil {
++		return nil, err
++	}
++	if status != http.StatusOK {
++		return nil, fmt.Errorf("gitlab: %s: %s: %s", path, http.StatusText(status), strings.TrimSpace(string(body)))
++	}
++	var projects []glProject
++	if err := json.Unmarshal(body, &projects); err != nil {
++		return nil, fmt.Errorf("gitlab: decoding search response: %w", err)
++	}
++	repos := make([]Repo, 0, len(projects))
++	for _, p := range projects {
++		ns := p.Namespace.FullPath
++		if ns == "" {
++			ns = p.Namespace.Path
++		}
++		repos = append(repos, Repo{
++			Owner:         ns,
++			Name:          p.Path,
++			Description:   p.Description,
++			SSHURL:        p.SSHURLToRepo,
++			HTTPSURL:      p.HTTPURLToRepo,
++			WebURL:        p.WebURL,
++			DefaultBranch: p.DefaultBranch,
++			Archived:      p.Archived,
++			Fork:          p.ForkedFromProject != nil,
++			Visibility:    NormalizeVisibility(p.Visibility),
++			UpdatedAt:     p.LastActivityAt,
++		})
++	}
++	if len(repos) > limit {
++		repos = repos[:limit]
++	}
++	return FilterRepos(&g.cfg, repos), nil
++}
++
+ // glDetail mirrors the subset of the GitLab project JSON consumed for tier-2
+ // details.
+ type glDetail struct {
+diff --git a/internal/provider/provider.go b/internal/provider/provider.go
+index c861944..af55dca 100644
+--- a/internal/provider/provider.go
++++ b/internal/provider/provider.go
+@@ -96,6 +96,10 @@ type Provider interface {
+ 	Readme(ctx context.Context, owner, name string) (string, error)
+ }
+ 
++type Searcher interface {
++	SearchRepos(ctx context.Context, query string, limit int) ([]Repo, error)
++}
++
+ // ZeroDiscoveryWarning returns a human-readable warning when all_owners is
+ // enabled but discovery returned no organizations, likely a missing token scope
+ // (e.g. GitHub read:org). It returns "" when a warning is not warranted so
+diff --git a/internal/provider/search_test.go b/internal/provider/search_test.go
+new file mode 100644
+index 0000000..f26af79
+--- /dev/null
++++ b/internal/provider/search_test.go
+@@ -0,0 +1,41 @@
++package provider
++
++import (
++	"context"
++	"fmt"
++	"net/http"
++	"net/http/httptest"
++	"testing"
++
++	"github.com/mipmip/hip/internal/config"
++)
++
++func TestGitHubSearchRepos(t *testing.T) {
++	t.Setenv("HIP_GITHUB_TOKEN", "tok")
++	var gotQuery, gotAuth string
++	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
++		if r.URL.Path != "/search/repositories" {
++			http.NotFound(w, r)
++			return
++		}
++		gotQuery = r.URL.Query().Get("q")
++		gotAuth = r.Header.Get("Authorization")
++		fmt.Fprint(w, `{"items":[
++			{"name":"alpha","owner":{"login":"acme"},"ssh_url":"git@github.com:acme/alpha.git","clone_url":"https://github.com/acme/alpha.git","html_url":"https://github.com/acme/alpha","archived":false,"fork":false},
++			{"name":"arch","owner":{"login":"acme"},"archived":true,"fork":false}
++		]}`)
++	}))
++	defer srv.Close()
++	cfg := config.Provider{Name: "gh", Type: config.ProviderGitHub, Short: "gh", APIURL: srv.URL, Auth: config.Auth{Env: "HIP_GITHUB_TOKEN"}}
++	gh := NewGitHub(cfg, srv.Client())
++	repos, err := gh.SearchRepos(context.Background(), "alpha", 10)
++	if err != nil {
++		t.Fatal(err)
++	}
++	if gotQuery != "alpha" || gotAuth != "Bearer tok" {
++		t.Fatalf("request query=%q auth=%q", gotQuery, gotAuth)
++	}
++	if len(repos) != 1 || repos[0].Owner != "acme" || repos[0].Name != "alpha" {
++		t.Fatalf("repos=%+v", repos)
++	}
++}
+diff --git a/internal/tui/model.go b/internal/tui/model.go
+index 78fb8df..2609401 100644
+--- a/internal/tui/model.go
++++ b/internal/tui/model.go
+@@ -101,6 +101,7 @@ type repoItem struct {
+ 	// Such a row is display-only: it can be removed from the collection but not
+ 	// selected, cloned or opened.
+ 	Unresolved bool
++	Remote     bool
+ }
+ 
+ // key returns the "owner/name" key used for display and fuzzy matching.
+@@ -193,6 +194,11 @@ type Model struct {
+ 	filtering bool
+ 	filter    textinput.Model
+ 
++	searchItems   map[string][]repoItem
++	searchSeq     int
++	searchCancel  context.CancelFunc
++	searchFetcher func(context.Context, *config.Provider, string, int) ([]provider.Repo, error)
++
+ 	// facets holds the interactive tri-state/value-cycle facet filters applied
+ 	// to the repo list, composed (AND) with the fuzzy query. In-memory for the
+ 	// session; defaults to all (no constraint).
+@@ -291,6 +297,7 @@ func New(cfg *config.Config) *Model {
+ 		mode:             cfg.DefaultMode,
+ 		runCommand:       runArgv,
+ 		checkCloned:      isGitRepo,
++		searchItems:      map[string][]repoItem{},
+ 	}
+ 	for i := range cfg.Providers {
+ 		m.providers = append(m.providers, &cfg.Providers[i])
+@@ -311,6 +318,7 @@ func New(cfg *config.Config) *Model {
+ 	m.ownerFetcher = defaultOwnerFetcher(cfg)
+ 	m.progressFetcher = defaultProgressFetcher(cfg)
+ 	m.detailFetcher = defaultDetailFetcher(cfg)
++	m.searchFetcher = defaultSearchFetcher()
+ 
+ 	m.loadCaches()
+ 	m.loadCollections()
+@@ -578,7 +586,7 @@ func (m *Model) visibleRepos() []repoItem {
+ 		scope = m.reposByProvider[m.selProvider.Name]
+ 	default:
+ 		for _, p := range m.providers {
+-			scope = append(scope, m.reposByProvider[p.Name]...)
++			scope = append(scope, m.providerScope(p)...)
+ 		}
+ 	}
+ 
+@@ -598,6 +606,10 @@ func (m *Model) visibleRepos() []repoItem {
+ 		mtr := m.searchMatcher(query)
+ 		out := scope[:0:0]
+ 		for _, it := range scope {
++			if it.Remote {
++				out = append(out, it)
++				continue
++			}
+ 			match := it.key()
+ 			if m.crossProviderScope() && it.Provider != nil {
+ 				// Let the provider short participate in matching so users can
+diff --git a/internal/tui/search.go b/internal/tui/search.go
+new file mode 100644
+index 0000000..6df2950
+--- /dev/null
++++ b/internal/tui/search.go
+@@ -0,0 +1,162 @@
++package tui
++
++import (
++	"context"
++	"fmt"
++	"strings"
++	"time"
++
++	tea "github.com/charmbracelet/bubbletea"
++
++	"github.com/mipmip/hip/internal/config"
++	"github.com/mipmip/hip/internal/provider"
++)
++
++const (
++	searchDebounce    = 300 * time.Millisecond
++	searchResultLimit = 50
++)
++
++type searchTickMsg struct{ seq int }
++
++type searchResultMsg struct {
++	Provider string
++	Query    string
++	Seq      int
++	Repos    []provider.Repo
++	Err      error
++}
++
++func defaultSearchFetcher() func(context.Context, *config.Provider, string, int) ([]provider.Repo, error) {
++	reg := provider.NewDefaultRegistry()
++	return func(ctx context.Context, p *config.Provider, query string, limit int) ([]provider.Repo, error) {
++		client, err := reg.Build(p)
++		if err != nil {
++			return nil, err
++		}
++		searcher, ok := client.(provider.Searcher)
++		if !ok {
++			return nil, nil
++		}
++		return searcher.SearchRepos(ctx, query, limit)
++	}
++}
++
++func (m *Model) searchActive() bool {
++	return m.flatAll && m.nav == levelRepos && strings.TrimSpace(m.filter.Value()) != "" && m.searchFetcher != nil
++}
++
++func (m *Model) resetSearch() {
++	if m.searchCancel != nil {
++		m.searchCancel()
++		m.searchCancel = nil
++	}
++	m.searchItems = map[string][]repoItem{}
++	m.searchSeq++
++}
++
++func (m *Model) filterQueryChanged() tea.Cmd {
++	m.resetSearch()
++	if !m.searchActive() {
++		return nil
++	}
++	seq := m.searchSeq
++	return tea.Tick(searchDebounce, func(time.Time) tea.Msg { return searchTickMsg{seq: seq} })
++}
++
++func (m *Model) providerScope(p *config.Provider) []repoItem {
++	base := m.reposByProvider[p.Name]
++	extra := m.searchItems[p.Name]
++	if len(extra) == 0 {
++		return base
++	}
++	seen := make(map[string]struct{}, len(base)+len(extra))
++	out := make([]repoItem, 0, len(base)+len(extra))
++	for _, it := range base {
++		out = append(out, it)
++		seen[strings.ToLower(it.key())] = struct{}{}
++	}
++	for _, it := range extra {
++		key := strings.ToLower(it.key())
++		if _, dup := seen[key]; dup {
++			continue
++		}
++		seen[key] = struct{}{}
++		out = append(out, it)
++	}
++	return out
++}
++
++func (m *Model) handleSearchTick(msg searchTickMsg) (tea.Model, tea.Cmd) {
++	if msg.seq != m.searchSeq || !m.searchActive() {
++		return m, nil
++	}
++	query := strings.TrimSpace(m.filter.Value())
++	if query == "" {
++		return m, nil
++	}
++	if m.searchCancel != nil {
++		m.searchCancel()
++	}
++	ctx, cancel := context.WithCancel(context.Background())
++	m.searchCancel = cancel
++	seq := m.searchSeq
++	fetcher := m.searchFetcher
++	var cmds []tea.Cmd
++	for _, p := range m.providers {
++		p := p
++		cmds = append(cmds, func() tea.Msg {
++			repos, err := fetcher(ctx, p, query, searchResultLimit)
++			return searchResultMsg{Provider: p.Name, Query: query, Seq: seq, Repos: repos, Err: err}
++		})
++	}
++	return m, tea.Batch(cmds...)
++}
++
++func (m *Model) handleSearchResult(msg searchResultMsg) (tea.Model, tea.Cmd) {
++	if msg.Seq != m.searchSeq || msg.Query != strings.TrimSpace(m.filter.Value()) || !m.flatAll || m.nav != levelRepos {
++		return m, nil
++	}
++	if msg.Err != nil {
++		m.status = fmt.Sprintf("search failed %s: %v", msg.Provider, msg.Err)
++		return m, nil
++	}
++	var p *config.Provider
++	for _, cand := range m.providers {
++		if cand.Name == msg.Provider {
++			p = cand
++			break
++		}
++	}
++	if p == nil {
++		return m, nil
++	}
++	repos := provider.FilterRepos(p, msg.Repos)
++	base := m.reposByProvider[msg.Provider]
++	seen := make(map[string]struct{}, len(base)+len(repos))
++	for _, it := range base {
++		seen[strings.ToLower(it.key())] = struct{}{}
++	}
++	items := make([]repoItem, 0, len(repos))
++	for _, r := range repos {
++		key := strings.ToLower(r.Owner + "/" + r.Name)
++		if _, dup := seen[key]; dup {
++			continue
++		}
++		seen[key] = struct{}{}
++		it := repoItem{Repo: r, Provider: p, Remote: true}
++		if target, terr := resolveTarget(m.cfg, p, r); terr == nil {
++			it.Target = target
++			if m.checkCloned != nil {
++				it.Cloned = m.checkCloned(target)
++			}
++		}
++		items = append(items, it)
++	}
++	if m.searchItems == nil {
++		m.searchItems = map[string][]repoItem{}
++	}
++	m.searchItems[msg.Provider] = items
++	m.clampCursor()
++	return m, nil
++}
+diff --git a/internal/tui/search_test.go b/internal/tui/search_test.go
+new file mode 100644
+index 0000000..b03cec4
+--- /dev/null
++++ b/internal/tui/search_test.go
+@@ -0,0 +1,63 @@
++package tui
++
++import (
++	"context"
++	"testing"
++
++	"github.com/mipmip/hip/internal/config"
++	"github.com/mipmip/hip/internal/provider"
++)
++
++func TestRemoteSearchShowsAndClearsResultsWithoutCache(t *testing.T) {
++	m, _ := newTestModel(t)
++	m.searchFetcher = func(_ context.Context, p *config.Provider, query string, _ int) ([]provider.Repo, error) {
++		if p.Name != "github" || query != "new" {
++			return nil, nil
++		}
++		return []provider.Repo{
++			{Owner: "other", Name: "tool"},
++			{Owner: "mipmip", Name: "huphop"},
++		}, nil
++	}
++	if err := m.applyLaunchOptions("", "", false, true); err != nil {
++		t.Fatal(err)
++	}
++	m.filter.SetValue("new")
++	if m.filterQueryChanged() == nil {
++		t.Fatal("expected debounce tick for flat search")
++	}
++	if _, cmd := m.handleSearchTick(searchTickMsg{seq: m.searchSeq}); cmd == nil {
++		t.Fatal("expected search command")
++	}
++	m.handleSearchResult(searchResultMsg{
++		Provider: "github",
++		Query:    "new",
++		Seq:      m.searchSeq,
++		Repos: []provider.Repo{
++			{Owner: "other", Name: "tool"},
++			{Owner: "mipmip", Name: "huphop"},
++		},
++	})
++	found := false
++	for _, it := range m.visibleRepos() {
++		if it.Repo.Owner == "other" && it.Repo.Name == "tool" {
++			found = true
++			if !it.Remote {
++				t.Fatal("remote result should be marked Remote")
++			}
++		}
++		if it.Repo.Owner == "mipmip" && it.Repo.Name == "huphop" && it.Remote {
++			t.Fatal("cached repo duplicated as remote")
++		}
++	}
++	if !found {
++		t.Fatalf("remote result not visible: %+v", m.visibleRepos())
++	}
++	if m.searchItems["github"] == nil {
++		t.Fatal("expected in-memory search results")
++	}
++	send(m, key("esc"))
++	if len(m.searchItems["github"]) != 0 {
++		t.Fatal("clearing filter should clear remote search results")
++	}
++}
+diff --git a/internal/tui/update.go b/internal/tui/update.go
+index 1aa3e00..eadf521 100644
+--- a/internal/tui/update.go
++++ b/internal/tui/update.go
+@@ -121,6 +121,12 @@ func (m *Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
+ 	case prefetchTickMsg:
+ 		return m.handlePrefetchTick(msg)
+ 
++	case searchTickMsg:
++		return m.handleSearchTick(msg)
++
++	case searchResultMsg:
++		return m.handleSearchResult(msg)
++
+ 	case progressMsg:
+ 		return m.handleProgress(msg)
+ 
+@@ -290,9 +296,7 @@ func (m *Model) handleKey(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
+ 			m.clampCursor()
+ 			return m.enter()
+ 		case tea.KeyEsc:
+-			m.filtering = false
+-			m.filter.Blur()
+-			m.filter.SetValue("")
++			m.clearFilter()
+ 			m.clampCursor()
+ 			return m, nil
+ 		case tea.KeyCtrlC:
+@@ -326,6 +330,13 @@ func (m *Model) handleKey(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
+ 		if m.filter.Value() != old {
+ 			m.cursor = 0
+ 			m.offset = 0
++			if scmd := m.filterQueryChanged(); scmd != nil {
++				if cmd != nil {
++					cmd = tea.Batch(cmd, scmd)
++				} else {
++					cmd = scmd
++				}
++			}
+ 		}
+ 		return m, cmd
+ 	}
+@@ -720,6 +731,7 @@ func (m *Model) clearFilter() {
+ 	m.filtering = false
+ 	m.filter.SetValue("")
+ 	m.filter.Blur()
++	m.resetSearch()
+ }
+ 
+ // openDetail opens the detail view for the highlighted repository. It restores
