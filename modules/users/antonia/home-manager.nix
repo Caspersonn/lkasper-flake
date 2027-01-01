@@ -32,7 +32,7 @@
         };
         listener = [
           {
-            timeout = 300;
+            timeout = 1800;
             on-timeout = "systemctl suspend";
           }
         ];
