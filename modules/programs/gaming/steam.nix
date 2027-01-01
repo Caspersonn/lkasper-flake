@@ -19,5 +19,11 @@
           ];
       };
     };
+
+    # Set MESA Cache to 50G, to prevent future lag spikes in games with shader caching
+    environment.sessionVariables = {
+      MESA_SHADER_CACHE_MAX_SIZE = "50G";
+      MESA_SHADER_CACHE_DISABLE = "false";
+    };
   };
 }
